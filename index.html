@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0712">
 <title>NULL · Arcade</title>
 <style>
@@ -32,14 +33,15 @@
   <h1>NULL</h1>
   <div class="sub">A R C A D E</div>
   <div class="piloto" id="piloto"></div>
-  <div class="lista" id="lista"></div>
+  <nav aria-label="Juegos del arcade" class="lista" id="lista"></nav>
   <footer>Elige un juego · tu récord se guarda en este celular<br><a href="forja/" style="color:#8b5cf6">✦ Forja ANSI: arte para tu terminal</a></footer>
 </main>
 <script>
 const JUEGOS = [
-  { id: 'nave', nombre: 'NAVE', desc: 'Esquiva y dispara', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3 L23 22 L13 18 L3 22 Z" fill="#fff"/><circle cx="13" cy="14" r="2.5" fill="#8b5cf6"/></svg>' },
+  { id: 'frecuencia', nombre: 'FRECUENCIA CERO', desc: 'Escucha o mira la señal y repítela', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 7l14-5M3 10h20v13H3z" stroke="#a8f7a0" stroke-width="2" fill="none"/><circle cx="9" cy="16.5" r="3" fill="#a8f7a0"/><path d="M15 15h5m-5 4h5" stroke="#a8f7a0" stroke-width="2"/></svg>' },
+  { id: 'nave', nombre: 'NAVE', desc: 'Oleadas, mejoras y un jefe final', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3 L23 22 L13 18 L3 22 Z" fill="#fff"/><circle cx="13" cy="14" r="2.5" fill="#8b5cf6"/></svg>' },
   { id: 'serpiente', nombre: 'SERPIENTE', desc: 'Come y crece sin chocar', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="4" y="14" width="6" height="6" fill="#7c4ddb"/><rect x="10" y="14" width="6" height="6" fill="#8b5cf6"/><rect x="16" y="14" width="6" height="6" fill="#fff"/><circle cx="19" cy="7" r="3" fill="#f43f5e"/></svg>' },
-  { id: 'aleteo', nombre: 'ALETEO', desc: 'Toca para volar entre tubos', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="19" y="0" width="6" height="8" fill="#8b5cf6"/><rect x="19" y="18" width="6" height="8" fill="#8b5cf6"/><circle cx="10" cy="13" r="6" fill="#fff"/><path d="M15 12 L20 13.5 L15 15 Z" fill="#fbbf24"/></svg>' },
+  { id: 'aleteo', nombre: 'ALETEO', desc: 'Vuela entre tubos que se van cerrando', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="19" y="0" width="6" height="8" fill="#8b5cf6"/><rect x="19" y="18" width="6" height="8" fill="#8b5cf6"/><circle cx="10" cy="13" r="6" fill="#fff"/><path d="M15 12 L20 13.5 L15 15 Z" fill="#fbbf24"/></svg>' },
   { id: 'ladrillos', nombre: 'LADRILLOS', desc: 'Rompe todos los bloques', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="3" width="10" height="5" fill="#f43f5e"/><rect x="14" y="3" width="10" height="5" fill="#fbbf24"/><rect x="2" y="10" width="10" height="5" fill="#34d399"/><circle cx="17" cy="16" r="2.5" fill="#22d3ee"/><rect x="6" y="21" width="14" height="3" fill="#fff"/></svg>' },
   { id: '2048', nombre: '2048', desc: 'Junta números iguales', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="2" width="10" height="10" rx="2" fill="#8b5cf6"/><rect x="14" y="2" width="10" height="10" rx="2" fill="#22d3ee"/><rect x="2" y="14" width="10" height="10" rx="2" fill="#38265c"/><rect x="14" y="14" width="10" height="10" rx="2" fill="#fbbf24"/></svg>' }
 ]
@@ -49,7 +51,7 @@ if (piloto) document.getElementById('piloto').textContent = 'Piloto: ' + piloto
 const lista = document.getElementById('lista')
 JUEGOS.forEach(j => {
   let rec = 0
-  try { rec = parseInt(localStorage.getItem('null_rec_' + j.id) || '0', 10) || 0 } catch (e) {}
+  try { rec = parseInt(localStorage.getItem('null_rec_' + (j.id === 'nave' ? 'nave-campana' : j.id)) || '0', 10) || 0 } catch (e) {}
   const a = document.createElement('a')
   a.className = 'juego'
   a.href = j.id + '.html' + location.search

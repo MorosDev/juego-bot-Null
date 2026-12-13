@@ -6,15 +6,19 @@
 <meta name="theme-color" content="#0b0712">
 <title>NULL · Serpiente</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0712; color: #e9e4f5;
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #071410; color: #e9e4f5;
     touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none; font-family: ui-monospace, Menlo, Consolas, monospace; }
   #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-  canvas { display: block; background: #0f0a18; border: 1px solid #2a1f3d; border-radius: 12px; box-shadow: 0 0 40px rgba(139,92,246,.18); }
+  canvas { display: block; background: #0f0a18; border: 1px solid #305b48; border-radius: 16px; box-shadow: 0 0 48px rgba(88,217,158,.20); }
 </style>
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="arcade-ui.css">
 </head>
 <body>
+<a class="arcade-salir" href="index.html">← Salir al arcade</a>
 <div id="wrap"><canvas id="c"></canvas></div>
+<script src="arcade-ui.js"></script>
 <script>
 // NULL · Arcade — utilidades compartidas por todos los juegos
 const W = 360, H = 640
@@ -23,7 +27,7 @@ const c = document.getElementById('c')
 const x = c.getContext('2d')
 
 function ajustar() {
-  const s = Math.min(innerWidth / W, innerHeight / H) * 0.98
+  const s = Math.min(innerWidth / W, Math.max(100, innerHeight - 54) / H) * 0.98
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   c.style.width = Math.floor(W * s) + 'px'
   c.style.height = Math.floor(H * s) + 'px'
@@ -80,10 +84,10 @@ const VOLVER = { x: W / 2 - 60, y: H - 62, w: 120, h: 34 }
 function dibujarVolver() {
   x.strokeStyle = '#3a2d55'; x.lineWidth = 1.5
   x.beginPath(); x.roundRect ? x.roundRect(VOLVER.x, VOLVER.y, VOLVER.w, VOLVER.h, 8) : x.rect(VOLVER.x, VOLVER.y, VOLVER.w, VOLVER.h); x.stroke()
-  texto('← JUEGOS', W / 2, VOLVER.y + 22, 13, GRIS, '700')
+  texto('← SALIR', W / 2, VOLVER.y + 22, 13, GRIS, '700')
 }
 function tocaVolver(p) { return p.x > VOLVER.x && p.x < VOLVER.x + VOLVER.w && p.y > VOLVER.y && p.y < VOLVER.y + VOLVER.h }
-function volver() { location.href = 'index.html' + location.search }
+function volver() { location.replace('index.html' + location.search) }
 
 // Fondo de estrellas
 const estrellas = []
@@ -122,15 +126,21 @@ function pantallaPausa() {
 // Deslizar (para serpiente y 2048)
 function alDeslizar(fn) {
   let ini = null
-  c.addEventListener('pointerdown', e => { ini = { x: e.clientX, y: e.clientY } })
-  c.addEventListener('pointerup', e => {
-    if (!ini) return
-    const dx = e.clientX - ini.x, dy = e.clientY - ini.y
+  c.addEventListener('pointerdown', e => {
+    if (e.isPrimary === false) return
+    ini = { id: e.pointerId, ...enLienzo(e) }
+  })
+  const gesto = e => {
+    if (!ini || e.pointerId !== ini.id) return
+    const p = enLienzo(e), dx = p.x - ini.x, dy = p.y - ini.y
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return
     ini = null
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return
     if (Math.abs(dx) > Math.abs(dy)) fn(dx > 0 ? 'der' : 'izq')
     else fn(dy > 0 ? 'abajo' : 'arriba')
-  })
+  }
+  c.addEventListener('pointermove', gesto)
+  c.addEventListener('pointerup', e => { gesto(e); if (ini?.id === e.pointerId) ini = null })
+  c.addEventListener('pointercancel', e => { if (ini?.id === e.pointerId) ini = null })
   addEventListener('keydown', e => {
     const m = { ArrowLeft: 'izq', ArrowRight: 'der', ArrowUp: 'arriba', ArrowDown: 'abajo', KeyA: 'izq', KeyD: 'der', KeyW: 'arriba', KeyS: 'abajo' }
     if (m[e.code]) { e.preventDefault(); fn(m[e.code]) }
@@ -141,33 +151,16 @@ function alDeslizar(fn) {
 let boleto = ''
 try { boleto = (new URLSearchParams(location.search).get('t') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) } catch (e) {}
 const LETRA = { nave: 'N', serpiente: 'S', aleteo: 'A', ladrillos: 'L', '2048': 'D' }
-let mejorSesion = 0, copiadoHasta = 0
+let mejorSesion = 0
 function huella(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h >>> 0 }
 function firma(tk, j, p) { return huella('null-arcade-v1|' + tk + '|' + j + '|' + p).toString(36).toUpperCase().padStart(7, '0').slice(-5) }
 function codigoDe(p) { const j = LETRA[JUEGO]; return j + '-' + p + '-' + firma(boleto, j, p) }
-const CAJA = { x: W / 2 - 130, y: 392, w: 260, h: 64 }
-function tocaCodigo(p) { return !!boleto && p.x > CAJA.x && p.x < CAJA.x + CAJA.w && p.y > CAJA.y && p.y < CAJA.y + CAJA.h }
-function copiarCodigo() {
-  const txt = '.arcade cobrar ' + codigoDe(mejorSesion)
-  const ok = () => { copiadoHasta = Date.now() + 1800 }
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => { respaldoCopia(txt); ok() })
-    else { respaldoCopia(txt); ok() }
-  } catch (e) { respaldoCopia(txt); ok() }
-  return true
-}
-function respaldoCopia(txt) {
-  try { const a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove() } catch (e) {}
-}
 function dibujarCodigo(puntos) {
   if (!boleto) return false
   mejorSesion = Math.max(mejorSesion, Math.floor(puntos))
-  x.fillStyle = '#1a1129'; x.strokeStyle = MORADO; x.lineWidth = 1.5
-  x.beginPath(); x.roundRect ? x.roundRect(CAJA.x, CAJA.y, CAJA.w, CAJA.h, 10) : x.rect(CAJA.x, CAJA.y, CAJA.w, CAJA.h); x.fill(); x.stroke()
-  texto('CÓDIGO PARA NULL · mejor: ' + mejorSesion, W / 2, CAJA.y + 17, 10, GRIS2, '700')
-  texto(codigoDe(mejorSesion), W / 2, CAJA.y + 40, 18, '#ffffff', '900')
-  texto(Date.now() < copiadoHasta ? '¡Copiado! Pégalo en WhatsApp' : 'toca aquí para copiar', W / 2, CAJA.y + 57, 10, Date.now() < copiadoHasta ? VERDE : CIAN, '700')
-  return true
+  if (mejorSesion > 0) NullArcade.mostrar(codigoDe(mejorSesion))
+  else NullArcade.mostrar('')
+  return mejorSesion > 0
 }
 
 const JUEGO = 'serpiente'
@@ -189,6 +182,7 @@ function libre() {
 }
 
 function reiniciar() {
+  NullArcade.mostrar('')
   cuerpo = [{ x: 9, y: 16 }, { x: 9, y: 17 }, { x: 9, y: 18 }]
   dir = 'arriba'; cola = []; comida = null; comida = libre(); oro = null
   puntos = 0; paso = 150; acum = 0; nuevoRecord = false; comidas = 0
@@ -228,30 +222,46 @@ function avanzar() {
   }
 }
 
-function celda(cx, cy, col, m = 1) { x.fillStyle = col; x.fillRect(OX + cx * CEL + m, OY + cy * CEL + m, CEL - m * 2, CEL - m * 2) }
-
+function pieza(px, py, w, h, radio, color) {
+  x.fillStyle = color; x.beginPath()
+  if (x.roundRect) x.roundRect(px, py, w, h, radio)
+  else x.rect(px, py, w, h)
+  x.fill()
+}
+function centro(p) { return [OX + (p.x + .5) * CEL, OY + (p.y + .5) * CEL] }
+function orbe(p, color, dorado) {
+  const [px, py] = centro(p), r = (dorado ? 6.5 : 5.5) + Math.sin(t * .16) * 1.2
+  x.save(); x.translate(px, py); x.rotate(Math.PI / 4)
+  x.shadowColor = color; x.shadowBlur = 13
+  pieza(-r, -r, r * 2, r * 2, 2, color)
+  x.shadowBlur = 0; pieza(-2, -2, 4, 4, 1, '#fcfff6'); x.restore()
+}
 function dibujar() {
   x.clearRect(0, 0, W, H)
-  x.strokeStyle = '#2a1f3d'; x.lineWidth = 1.5
-  x.strokeRect(OX + 0.5, OY + 0.5, COLS * CEL - 1, FILAS * CEL - 1)
-  x.fillStyle = 'rgba(139,92,246,.06)'
-  for (let i = 0; i < COLS; i++) for (let j = 0; j < FILAS; j++) if ((i + j) % 2) x.fillRect(OX + i * CEL, OY + j * CEL, CEL, CEL)
-
-  const pulso = 1 + Math.sin(t * 0.2) * 1
-  x.fillStyle = ROJO; x.beginPath(); x.arc(OX + comida.x * CEL + CEL / 2, OY + comida.y * CEL + CEL / 2, 6 + pulso, 0, 7); x.fill()
-  if (oro && (oro.vida > 12 || Math.floor(t / 6) % 2)) {
-    x.fillStyle = ORO; x.beginPath(); x.arc(OX + oro.x * CEL + CEL / 2, OY + oro.y * CEL + CEL / 2, 7 + pulso, 0, 7); x.fill()
+  const fondo = x.createLinearGradient(0, 0, W, H)
+  fondo.addColorStop(0, '#17332d'); fondo.addColorStop(.55, '#0b1719'); fondo.addColorStop(1, '#122420')
+  x.fillStyle = fondo; x.fillRect(0, 0, W, H); x.beginPath()
+  for (let i = 0; i <= COLS; i++) { x.moveTo(OX + i * CEL + .5, OY); x.lineTo(OX + i * CEL + .5, OY + FILAS * CEL) }
+  for (let j = 0; j <= FILAS; j++) { x.moveTo(OX, OY + j * CEL + .5); x.lineTo(OX + COLS * CEL, OY + j * CEL + .5) }
+  x.strokeStyle = 'rgba(174,242,217,.09)'; x.lineWidth = 1; x.stroke()
+  orbe(comida, '#fb7997', false)
+  if (oro && (oro.vida > 12 || Math.floor(t / 6) % 2)) orbe(oro, '#ffce69', true)
+  for (let i = cuerpo.length - 1; i >= 0; i--) {
+    const [px, py] = centro(cuerpo[i]), r = i === 0 ? 8 : Math.max(4.5, 7 - i * .16)
+    if (i + 1 < cuerpo.length) {
+      const [nx, ny] = centro(cuerpo[i + 1]); x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny)
+      x.lineWidth = Math.max(7, r * 1.55); x.lineCap = 'round'; x.strokeStyle = '#40af98'; x.stroke()
+    }
+    pieza(px - r, py - r, r * 2, r * 2, 5, i === 0 ? '#d9ffb3' : i % 2 ? '#4ec6a8' : '#40af98')
   }
-  cuerpo.forEach((s, i) => celda(s.x, s.y, i === 0 ? '#ffffff' : (i % 2 ? MORADO : '#7c4ddb'), i === 0 ? 1 : 2))
-  const c0 = cuerpo[0]
-  x.fillStyle = '#0f0a18'
-  const ox = OX + c0.x * CEL + CEL / 2, oy = OY + c0.y * CEL + CEL / 2
-  const ojos = { arriba: [[-4, -3], [4, -3]], abajo: [[-4, 3], [4, 3]], izq: [[-3, -4], [-3, 4]], der: [[3, -4], [3, 4]] }[dir]
-  ojos.forEach(([a, b]) => x.fillRect(ox + a - 1.5, oy + b - 1.5, 3, 3))
-
+  const [ox, oy] = centro(cuerpo[0])
+  const ojos = { arriba: [[-3.5,-3],[3.5,-3]], abajo: [[-3.5,3],[3.5,3]], izq: [[-3,-3.5],[-3,3.5]], der: [[3,-3.5],[3,3.5]] }[dir]
+  ojos.forEach(([a, b]) => pieza(ox + a - 1.45, oy + b - 1.45, 2.9, 2.9, 1, '#12271d'))
   if (estado !== 'menu') {
-    texto(String(puntos).padStart(4, '0'), 14, 34, 20, '#ffffff', '900', 'left')
-    texto('RÉCORD ' + String(record).padStart(4, '0'), W - 14, 32, 12, GRIS2, '700', 'right')
+    pieza(10, 9, 105, 33, 8, '#173733')
+    texto(String(puntos).padStart(4, '0'), 21, 32, 20, '#e7ffcd', '900', 'left')
+    texto('LARGO ' + cuerpo.length, W / 2, 32, 11, '#9cd8c5')
+    texto('RÉCORD ' + String(record).padStart(4, '0'), W - 12, 32, 11, '#a5d8c8', '700', 'right')
   }
   if (estado === 'menu') pantallaMenu('S E R P I E N T E', ['Desliza el dedo para girar', 'Come los puntos rojos (+10)', 'Los dorados valen +50 y se van', 'No choques con la pared ni contigo'], record, t)
   if (estado === 'pausa') pantallaPausa()
@@ -270,7 +280,6 @@ function ciclo(ms) {
 c.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio()
   const pt = enLienzo(e)
-  if (estado === 'fin' && pt && tocaCodigo(pt)) return copiarCodigo()
   if ((estado === 'menu' || estado === 'fin') && tocaVolver(pt)) return volver()
   if (estado === 'menu') { reiniciar(); estado = 'juego'; return }
   if (estado === 'pausa') { estado = 'juego'; ultimo = 0; return }

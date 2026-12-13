@@ -12,9 +12,13 @@
   #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   canvas { display: block; background: #0f0a18; border: 1px solid #2a1f3d; border-radius: 12px; box-shadow: 0 0 40px rgba(139,92,246,.18); }
 </style>
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="arcade-ui.css">
 </head>
 <body>
+<a class="arcade-salir" href="index.html">← Salir al arcade</a>
 <div id="wrap"><canvas id="c"></canvas></div>
+<script src="arcade-ui.js"></script>
 <script>
 // NULL · Arcade — utilidades compartidas por todos los juegos
 const W = 360, H = 640
@@ -23,7 +27,7 @@ const c = document.getElementById('c')
 const x = c.getContext('2d')
 
 function ajustar() {
-  const s = Math.min(innerWidth / W, innerHeight / H) * 0.98
+  const s = Math.min(innerWidth / W, Math.max(100, innerHeight - 54) / H) * 0.98
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   c.style.width = Math.floor(W * s) + 'px'
   c.style.height = Math.floor(H * s) + 'px'
@@ -80,10 +84,10 @@ const VOLVER = { x: W / 2 - 60, y: H - 62, w: 120, h: 34 }
 function dibujarVolver() {
   x.strokeStyle = '#3a2d55'; x.lineWidth = 1.5
   x.beginPath(); x.roundRect ? x.roundRect(VOLVER.x, VOLVER.y, VOLVER.w, VOLVER.h, 8) : x.rect(VOLVER.x, VOLVER.y, VOLVER.w, VOLVER.h); x.stroke()
-  texto('← JUEGOS', W / 2, VOLVER.y + 22, 13, GRIS, '700')
+  texto('← SALIR', W / 2, VOLVER.y + 22, 13, GRIS, '700')
 }
 function tocaVolver(p) { return p.x > VOLVER.x && p.x < VOLVER.x + VOLVER.w && p.y > VOLVER.y && p.y < VOLVER.y + VOLVER.h }
-function volver() { location.href = 'index.html' + location.search }
+function volver() { location.replace('index.html' + location.search) }
 
 // Fondo de estrellas
 const estrellas = []
@@ -141,33 +145,16 @@ function alDeslizar(fn) {
 let boleto = ''
 try { boleto = (new URLSearchParams(location.search).get('t') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) } catch (e) {}
 const LETRA = { nave: 'N', serpiente: 'S', aleteo: 'A', ladrillos: 'L', '2048': 'D' }
-let mejorSesion = 0, copiadoHasta = 0
+let mejorSesion = 0
 function huella(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h >>> 0 }
 function firma(tk, j, p) { return huella('null-arcade-v1|' + tk + '|' + j + '|' + p).toString(36).toUpperCase().padStart(7, '0').slice(-5) }
 function codigoDe(p) { const j = LETRA[JUEGO]; return j + '-' + p + '-' + firma(boleto, j, p) }
-const CAJA = { x: W / 2 - 130, y: 392, w: 260, h: 64 }
-function tocaCodigo(p) { return !!boleto && p.x > CAJA.x && p.x < CAJA.x + CAJA.w && p.y > CAJA.y && p.y < CAJA.y + CAJA.h }
-function copiarCodigo() {
-  const txt = '.arcade cobrar ' + codigoDe(mejorSesion)
-  const ok = () => { copiadoHasta = Date.now() + 1800 }
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => { respaldoCopia(txt); ok() })
-    else { respaldoCopia(txt); ok() }
-  } catch (e) { respaldoCopia(txt); ok() }
-  return true
-}
-function respaldoCopia(txt) {
-  try { const a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove() } catch (e) {}
-}
 function dibujarCodigo(puntos) {
   if (!boleto) return false
   mejorSesion = Math.max(mejorSesion, Math.floor(puntos))
-  x.fillStyle = '#1a1129'; x.strokeStyle = MORADO; x.lineWidth = 1.5
-  x.beginPath(); x.roundRect ? x.roundRect(CAJA.x, CAJA.y, CAJA.w, CAJA.h, 10) : x.rect(CAJA.x, CAJA.y, CAJA.w, CAJA.h); x.fill(); x.stroke()
-  texto('CÓDIGO PARA NULL · mejor: ' + mejorSesion, W / 2, CAJA.y + 17, 10, GRIS2, '700')
-  texto(codigoDe(mejorSesion), W / 2, CAJA.y + 40, 18, '#ffffff', '900')
-  texto(Date.now() < copiadoHasta ? '¡Copiado! Pégalo en WhatsApp' : 'toca aquí para copiar', W / 2, CAJA.y + 57, 10, Date.now() < copiadoHasta ? VERDE : CIAN, '700')
-  return true
+  if (mejorSesion > 0) NullArcade.mostrar(codigoDe(mejorSesion))
+  else NullArcade.mostrar('')
+  return mejorSesion > 0
 }
 
 const JUEGO = 'ladrillos'
@@ -195,6 +182,7 @@ function ponerBola() {
   pegada = true
 }
 function reiniciar() {
+  NullArcade.mostrar('')
   pala = { x: W / 2, y: H - 76, w: 74, h: 10, obj: W / 2 }
   chispas = []; puntos = 0; vidas = 3; nivel = 1; nuevoRecord = false
   armarNivel(); ponerBola()
@@ -282,7 +270,8 @@ function dibujar() {
     texto(String(puntos).padStart(5, '0'), 14, 34, 20, '#ffffff', '900', 'left')
     texto('NIVEL ' + nivel, W / 2, 32, 12, GRIS, '700')
     texto('♥'.repeat(Math.max(vidas, 0)), W - 14, 33, 16, ROJO, '700', 'right')
-    if (estado === 'juego' && pegada) texto('Toca para lanzar', W / 2, pala.y + 40, 13, GRIS, '400')
+    if (estado === 'juego' && pegada) texto('TOCA PARA LANZAR', W / 2, pala.y + 37, 11, GRIS, '700')
+    if (estado === 'juego') texto('←   ARRASTRA AQUÍ   →', W / 2, pala.y + 62, 10, GRIS2, '700')
   }
   if (estado === 'menu') pantallaMenu('L A D R I L L O S', ['Arrastra el dedo para mover la barra', 'Toca para lanzar la bola', 'Rompe todos para subir de nivel', 'Los de borde blanco aguantan 2'], record, t)
   if (estado === 'pausa') pantallaPausa()
@@ -304,7 +293,6 @@ function ciclo(ms) {
 c.addEventListener('pointerdown', e => {
   e.preventDefault(); initAudio()
   const pt = enLienzo(e)
-  if (estado === 'fin' && pt && tocaCodigo(pt)) return copiarCodigo()
   if ((estado === 'menu' || estado === 'fin') && tocaVolver(pt)) return volver()
   if (estado === 'menu') { reiniciar(); estado = 'juego'; return }
   if (estado === 'pausa') { estado = 'juego'; ultimo = 0; return }
