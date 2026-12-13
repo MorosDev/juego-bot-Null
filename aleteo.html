@@ -12,9 +12,13 @@
   #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   canvas { display: block; background: #0f0a18; border: 1px solid #2a1f3d; border-radius: 12px; box-shadow: 0 0 40px rgba(139,92,246,.18); }
 </style>
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="arcade-ui.css">
 </head>
 <body>
+<a class="arcade-salir" href="index.html">← Salir al arcade</a>
 <div id="wrap"><canvas id="c"></canvas></div>
+<script src="arcade-ui.js"></script>
 <script>
 // NULL · Arcade — utilidades compartidas por todos los juegos
 const W = 360, H = 640
@@ -23,7 +27,7 @@ const c = document.getElementById('c')
 const x = c.getContext('2d')
 
 function ajustar() {
-  const s = Math.min(innerWidth / W, innerHeight / H) * 0.98
+  const s = Math.min(innerWidth / W, Math.max(100, innerHeight - 54) / H) * 0.98
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   c.style.width = Math.floor(W * s) + 'px'
   c.style.height = Math.floor(H * s) + 'px'
@@ -80,10 +84,10 @@ const VOLVER = { x: W / 2 - 60, y: H - 62, w: 120, h: 34 }
 function dibujarVolver() {
   x.strokeStyle = '#3a2d55'; x.lineWidth = 1.5
   x.beginPath(); x.roundRect ? x.roundRect(VOLVER.x, VOLVER.y, VOLVER.w, VOLVER.h, 8) : x.rect(VOLVER.x, VOLVER.y, VOLVER.w, VOLVER.h); x.stroke()
-  texto('← JUEGOS', W / 2, VOLVER.y + 22, 13, GRIS, '700')
+  texto('← SALIR', W / 2, VOLVER.y + 22, 13, GRIS, '700')
 }
 function tocaVolver(p) { return p.x > VOLVER.x && p.x < VOLVER.x + VOLVER.w && p.y > VOLVER.y && p.y < VOLVER.y + VOLVER.h }
-function volver() { location.href = 'index.html' + location.search }
+function volver() { location.replace('index.html' + location.search) }
 
 // Fondo de estrellas
 const estrellas = []
@@ -103,15 +107,12 @@ function pantallaMenu(titulo, lineas, rec, t) {
   dibujarVolver()
 }
 function pantallaFin(titulo, puntos, extra, nuevo, rec, listo, t) {
-  x.fillStyle = 'rgba(11,7,18,.82)'; x.fillRect(0, 0, W, H)
-  texto(titulo, W / 2, 230, 30, ROJO, '900')
-  texto(String(Math.floor(puntos)), W / 2, 295, 44, '#ffffff', '900')
-  if (extra) texto(extra, W / 2, 322, 13, GRIS, '400')
-  if (nuevo) texto('¡NUEVO RÉCORD!', W / 2, 365, 16, ORO, '900')
-  else texto('Récord: ' + Math.floor(rec), W / 2, 365, 13, GRIS2, '700')
-  const conCodigo = dibujarCodigo(puntos)
-  if (listo && Math.floor(t / 30) % 2 === 0) texto('TOCA PARA REINTENTAR', W / 2, conCodigo ? 505 : 450, 15, '#ffffff', '900')
-  dibujarVolver()
+  mejorSesion = Math.max(mejorSesion, Math.floor(puntos))
+  NullArcade.resultado({
+    juego: 'Aleteo', titulo, puntos, detalle: extra, nuevo, record: rec, listo,
+    codigo: boleto && mejorSesion > 0 ? codigoDe(mejorSesion) : '',
+    reiniciar: () => { if (estado === 'fin' && Date.now() > finEn) { initAudio(); reiniciar(); estado = 'juego'; aletear() } }
+  })
 }
 function pantallaPausa() {
   x.fillStyle = 'rgba(11,7,18,.75)'; x.fillRect(0, 0, W, H)
@@ -141,34 +142,11 @@ function alDeslizar(fn) {
 let boleto = ''
 try { boleto = (new URLSearchParams(location.search).get('t') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) } catch (e) {}
 const LETRA = { nave: 'N', serpiente: 'S', aleteo: 'A', ladrillos: 'L', '2048': 'D' }
-let mejorSesion = 0, copiadoHasta = 0
+let mejorSesion = 0
 function huella(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h >>> 0 }
 function firma(tk, j, p) { return huella('null-arcade-v1|' + tk + '|' + j + '|' + p).toString(36).toUpperCase().padStart(7, '0').slice(-5) }
 function codigoDe(p) { const j = LETRA[JUEGO]; return j + '-' + p + '-' + firma(boleto, j, p) }
-const CAJA = { x: W / 2 - 130, y: 392, w: 260, h: 64 }
-function tocaCodigo(p) { return !!boleto && p.x > CAJA.x && p.x < CAJA.x + CAJA.w && p.y > CAJA.y && p.y < CAJA.y + CAJA.h }
-function copiarCodigo() {
-  const txt = '.arcade cobrar ' + codigoDe(mejorSesion)
-  const ok = () => { copiadoHasta = Date.now() + 1800 }
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => { respaldoCopia(txt); ok() })
-    else { respaldoCopia(txt); ok() }
-  } catch (e) { respaldoCopia(txt); ok() }
-  return true
-}
-function respaldoCopia(txt) {
-  try { const a = document.createElement('textarea'); a.value = txt; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove() } catch (e) {}
-}
-function dibujarCodigo(puntos) {
-  if (!boleto) return false
-  mejorSesion = Math.max(mejorSesion, Math.floor(puntos))
-  x.fillStyle = '#1a1129'; x.strokeStyle = MORADO; x.lineWidth = 1.5
-  x.beginPath(); x.roundRect ? x.roundRect(CAJA.x, CAJA.y, CAJA.w, CAJA.h, 10) : x.rect(CAJA.x, CAJA.y, CAJA.w, CAJA.h); x.fill(); x.stroke()
-  texto('CÓDIGO PARA NULL · mejor: ' + mejorSesion, W / 2, CAJA.y + 17, 10, GRIS2, '700')
-  texto(codigoDe(mejorSesion), W / 2, CAJA.y + 40, 18, '#ffffff', '900')
-  texto(Date.now() < copiadoHasta ? '¡Copiado! Pégalo en WhatsApp' : 'toca aquí para copiar', W / 2, CAJA.y + 57, 10, Date.now() < copiadoHasta ? VERDE : CIAN, '700')
-  return true
-}
+
 
 const JUEGO = 'aleteo'
 // NULL · Aleteo
@@ -178,15 +156,20 @@ const sFin = () => tono(260, 50, 'sawtooth', 0.35, 0.2)
 const SUELO = H - 46, ANCHO_TUBO = 58
 
 let estado = 'menu', t = 0, ultimo = 0, finEn = 0, sacudida = 0
-let ave, tubos, puntos, record = leerRecord('aleteo'), vel, nuevoRecord, sueloX = 0
+let ave, tubos, puntos, record = leerRecord('aleteo'), vel, nuevoRecord, sueloX = 0, nivelTubos
 
 function reiniciar() {
+  NullArcade.ocultarResultado()
   ave = { x: 96, y: H / 2 - 40, vy: 0, r: 11 }
-  tubos = []; puntos = 0; vel = 2.4; nuevoRecord = false
+  tubos = []; puntos = 0; vel = 2.4; nivelTubos = 0; sueloX = 0; nuevoRecord = false
   for (let i = 0; i < 3; i++) nuevoTubo(W + 80 + i * 210)
 }
+function dificultad(p) {
+  const d = 1 - Math.exp(-Math.max(0, p - 3) / 26)
+  return { vel: 2.4 + 1.8 * d, hueco: 165 - 37 * d, separacion: 210 - 22 * d }
+}
 function nuevoTubo(px) {
-  const hueco = Math.max(128, 165 - puntos * 1.5)
+  const { hueco } = dificultad(nivelTubos++)
   const arriba = 80 + Math.random() * (SUELO - 160 - hueco)
   tubos.push({ x: px, arriba, hueco, contado: false })
 }
@@ -203,10 +186,11 @@ function terminar() {
 function actualizar(dt) {
   ave.vy = Math.min(ave.vy + 0.36 * dt, 9)
   ave.y += ave.vy * dt
+  vel += (dificultad(puntos).vel - vel) * (1 - Math.exp(-dt / 55))
   tubos.forEach(tb => { tb.x -= vel * dt })
-  if (tubos[0].x < -ANCHO_TUBO) { tubos.shift(); nuevoTubo(tubos[tubos.length - 1].x + 210) }
+  if (tubos[0].x < -ANCHO_TUBO) { tubos.shift(); nuevoTubo(tubos[tubos.length - 1].x + dificultad(nivelTubos).separacion) }
   for (const tb of tubos) {
-    if (!tb.contado && tb.x + ANCHO_TUBO < ave.x) { tb.contado = true; puntos++; sPunto(); vel = Math.min(4.2, vel + 0.05) }
+    if (!tb.contado && tb.x + ANCHO_TUBO < ave.x) { tb.contado = true; puntos++; sPunto() }
     const dentroX = ave.x + ave.r > tb.x && ave.x - ave.r < tb.x + ANCHO_TUBO
     if (dentroX && (ave.y - ave.r < tb.arriba || ave.y + ave.r > tb.arriba + tb.hueco)) return terminar()
   }
@@ -263,7 +247,6 @@ function ciclo(ms) {
 
 function tocar(pt) {
   initAudio()
-  if (estado === 'fin' && pt && tocaCodigo(pt)) return copiarCodigo()
   if ((estado === 'menu' || estado === 'fin') && pt && tocaVolver(pt)) return volver()
   if (estado === 'menu') { reiniciar(); estado = 'juego'; aletear(); return }
   if (estado === 'pausa') { estado = 'juego'; ultimo = 0; return }

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101520">
+<meta name="referrer" content="no-referrer">
+<title>NULL · Frecuencia Cero</title>
+<link rel="stylesheet" href="arcade-ui.css">
+<style>
+:root { color-scheme:dark; font-family:ui-monospace,Menlo,monospace; color:#e5f5eb; background:#101520; }
+* {box-sizing:border-box}
+body {margin:0;background:radial-gradient(ellipse at top,#202d36,transparent 60%);min-height:100dvh}
+main {max-width:480px;margin:auto;padding:60px 16px 24px}
+header {display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.12em;color:#aec4bc}
+h1 {font-size:clamp(28px,8vw,48px);line-height:1;margin:12px 0;color:#edfcee;letter-spacing:-.07em}
+p {font-size:13px;line-height:1.4;color:#c0d0d1}
+.radio {border:1px solid #506056;border-radius:20px;background:#18232a;padding:14px;box-shadow:0 20px 55px #080b147d}
+.screen {border-radius:12px;border:1px solid #435b4b;background:#0e1c18;padding:13px 11px;margin-bottom:12px;position:relative;min-height:122px}
+.screen::after {content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,#8df0ad09 3px 4px);pointer-events:none}
+.top {display:flex;justify-content:space-between;gap:4px;font-size:11px;color:#bad3bd}
+.meter {display:flex;gap:5px;align-items:center;margin:10px 0;height:14px;overflow:hidden}
+.meter span {flex:1;height:43%;background:#345043;border-radius:2px}
+.meter span.activa {background:#b7fc9e;height:100%;box-shadow:0 0 7px #7cef8f7d}
+#estado {font-weight:800;color:#d6f8cb;font-size:14px}
+#nota {display:block;color:#abc7b2;font-size:11px;margin-top:5px;min-height:14px}
+.pads {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button {font:700 13px ui-monospace,monospace;border:1px solid #7b907f;color:#ebf7eb;background:#26362e;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button:focus-visible,a:focus-visible {outline:2px solid #f7e69c;outline-offset:2px}
+.pad {border-color:var(--tono);min-height:54px;background:#252d33;color:var(--tono);display:grid;place-items:center;font-size:19px}
+.pad span {font-size:10px}
+.pad[data-flash] {background:var(--tono);color:#10151a;box-shadow:0 0 14px var(--tono)}
+.pad[aria-disabled=true] {cursor:default}
+.acciones {display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acciones button:first-child {flex:1;background:#c2efaa;color:#142119;border-color:#c2efaa}
+.acciones button[hidden] {display:none}
+#resultado {font-size:12px;margin:10px 0 0;min-height:17px}
+</style>
+</head>
+<body>
+<a class="arcade-salir" href="index.html">← Salir al arcade</a>
+<main>
+<header><span>NULL / MAQUINITA 06</span><span>RX · 00.0 MHz</span></header>
+<h1>Frecuencia Cero</h1>
+<p>Escucha o mira la señal. Devuélvela con los cuatro botones. El orden mantiene la transmisión; el ritmo suma puntos.</p>
+<div class="radio">
+  <div class="screen">
+    <div class="top"><span id="ronda">RONDA 00</span><span id="puntos">0000 PTS</span></div>
+    <div class="meter" aria-hidden="true"></div>
+    <div id="estado" role="status">Radio en espera</div>
+    <span id="nota">Toca «Sintonizar» para empezar.</span>
+  </div>
+  <div class="pads" aria-label="Cuatro frecuencias">
+    <button type="button" class="pad" style="--tono:#a8f7a0" data-pad="0" aria-label="1. Verde" aria-disabled="true">◈<span>1 · VERDE</span></button>
+    <button type="button" class="pad" style="--tono:#9adcf8" data-pad="1" aria-label="2. Azul" aria-disabled="true">△<span>2 · AZUL</span></button>
+    <button type="button" class="pad" style="--tono:#fbdf8f" data-pad="2" aria-label="3. Ámbar" aria-disabled="true">▰<span>3 · ÁMBAR</span></button>
+    <button type="button" class="pad" style="--tono:#f9aabf" data-pad="3" aria-label="4. Rosa" aria-disabled="true">○<span>4 · ROSA</span></button>
+  </div>
+  <div class="acciones">
+    <button id="inicio" type="button">Sintonizar</button>
+    <button id="audio" type="button" aria-pressed="false">Sonido: sí</button>
+  </div>
+  <p id="resultado" aria-live="polite"></p>
+</div>
+</main>
+<script src="arcade-ui.js"></script>
+<script>
+const el = (s) => document.querySelector(s)
+const pads = [...document.querySelectorAll('.pad')]
+const barras = []
+for(let i=0;i<12;i++){ const b=document.createElement('span');el('.meter').append(b);barras.push(b) }
+const ticket = (new URLSearchParams(location.search).get('t') || '').toUpperCase()
+const hayBoleto = /^[A-Z0-9]{8}$/.test(ticket)
+const registro = 'null_rec_frecuencia'
+function localLeer(k) { try { return localStorage.getItem(k) } catch (_) { return null } }
+function localGuardar(k, v) { try { localStorage.setItem(k,v) } catch (_) {} }
+let audio, mudo = localLeer('null_frecuencia_mudo') === '1'
+let ronda=0,puntos=0,mejor=0,entrada=0,tiempo=0,estado='menu',patron=[]
+let timeout=null, token=0
+const flashes = Array(4)
+const num = (v,n) => String(v).padStart(n,'0')
+function sonidoUI(){el('#audio').textContent='Sonido: '+(mudo?'no':'sí');el('#audio').setAttribute('aria-pressed',String(mudo))}
+sonidoUI()
+el('#audio').onclick=()=>{mudo=!mudo;localGuardar('null_frecuencia_mudo',mudo?'1':'0');sonidoUI();if(!mudo) reanudarAudio()}
+function reanudarAudio(){
+  if(mudo)return
+  try {const AC = window.AudioContext || window.webkitAudioContext;if(!AC)return;audio ||= new AC();if(audio.state==='suspended') audio.resume().catch(()=>{})}catch(_){}
+}
+function pulso(i,d=160){
+  clearTimeout(flashes[i]);pads[i].dataset.flash=''
+  flashes[i]=setTimeout(()=>delete pads[i].dataset.flash,d)
+  if(!mudo && audio?.state==='running'){
+    const osc=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime
+    osc.type='sine';osc.frequency.value=[262,349,440,587][i];g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.14,now+.015);g.gain.exponentialRampToValueAtTime(.0001,now+d/1000);osc.connect(g);g.connect(audio.destination);osc.start(now);osc.stop(now+d/1000+.02)
+  }
+}
+function fase(s,t,nota){
+  estado=s;el('#estado').textContent=t;el('#nota').textContent=nota
+  for(const pad of pads)pad.setAttribute('aria-disabled',String(s!=='respuesta'))
+}
+function datos(){
+  el('#ronda').textContent='RONDA '+num(ronda,2)
+  el('#puntos').textContent=num(puntos,4)+' PTS'
+  barras.forEach((b,i)=>b.classList.toggle('activa',i<entrada))
+}
+function esperar(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+function cancelar(){token++;clearTimeout(timeout);timeout=null;for(let i=0;i<4;i++){clearTimeout(flashes[i]);delete pads[i].dataset.flash}}
+function codigo(p){
+  let h=0x811c9dc5,s='null-arcade-v1|'+ticket+'|F|'+p
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}
+  return 'F-'+p+'-'+h.toString(36).toUpperCase().padStart(7,'0').slice(-5)
+}
+function terminar(mensaje){
+  cancelar();fase('fin',mensaje,'Puedes sintonizar otra vez.')
+  const record=Number(localLeer(registro))||0
+  if(puntos>record)localGuardar(registro,String(puntos))
+  el('#resultado').textContent=puntos+' puntos · '+(puntos>record?'Nuevo récord':'Récord: '+record)
+  el('#inicio').hidden=false;el('#inicio').textContent='Reintentar'
+  mejor=Math.max(mejor,puntos)
+  NullArcade.resultado({
+    juego: 'Frecuencia Cero', titulo: mensaje, puntos, detalle: 'Ronda ' + ronda,
+    nuevo: puntos > record, record: Math.max(record,puntos),
+    codigo: hayBoleto && mejor ? codigo(mejor) : '', listo: true,
+    reiniciar: () => el('#inicio').click()
+  })
+}
+async function transmitir(){
+  const k=++token;entrada=0;datos()
+  fase('escucha','Recibiendo señal…','Mira los símbolos. Todavía no toques.')
+  await esperar(520)
+  for(let i=0;i<patron.length;i++){
+    if(i)await esperar(patron[i].ms)
+    if(k!==token)return
+    pulso(patron[i].pad,patron[i+1]?.ms<320?125:175)
+    barras.forEach((b,bi)=>b.classList.toggle('activa',bi===i))
+  }
+  await esperar(330)
+  if(k!==token)return
+  fase('respuesta','Tu turno','Repite el orden; sigue las pausas para sumar más.')
+  datos();timeLimite()
+}
+function timeLimite(){
+  clearTimeout(timeout);timeout=setTimeout(()=>terminar('Se perdió la señal'),ronda===1?11000:8500)
+}
+function nuevaRonda(){
+  ronda++
+  const rapido=Math.max(310,650-ronda*29)
+  const n=ronda+1
+  patron=Array.from({length:n},(_,i)=>({
+    pad:Math.floor(Math.random()*4),
+    ms:ronda>=4 && i%4===2 ? Math.round(rapido*.62) : ronda>=5 && i%5===4 ? Math.round(rapido*1.65) : rapido,
+  }))
+  transmitir()
+}
+function jugar(pad){
+  if(estado!=='respuesta')return
+  const ahora=performance.now()
+  if(entrada>0 && ahora-tiempo<85)return
+  reanudarAudio();pulso(pad)
+  if(patron[entrada].pad!==pad){terminar('Frecuencia incorrecta');return}
+  if(entrada===0)puntos+=10
+  else {
+    const distancia=Math.abs(patron[entrada].ms-(ahora-tiempo))
+    puntos+=10+(distancia<105?8:distancia<210?4:0)
+  }
+  entrada++;tiempo=ahora;datos();timeLimite()
+  if(entrada===patron.length){
+    clearTimeout(timeout);puntos+=25*ronda;datos()
+    if(ronda===10){terminar('Transmisión completa');return}
+    fase('transicion','Señal correcta','Buscando la siguiente frecuencia…')
+    const k=token
+    timeout=setTimeout(()=>{if(k===token)nuevaRonda()},720)
+  }
+}
+for(let i=0;i<4;i++)pads[i].onclick=()=>jugar(i)
+addEventListener('keydown',e=>{if(!e.repeat && /^[1-4]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey)jugar(+e.key-1)})
+el('#inicio').onclick=()=>{
+  cancelar();reanudarAudio();ronda=0;puntos=0
+  el('#inicio').hidden=true;el('#resultado').textContent='';NullArcade.ocultarResultado()
+  nuevaRonda()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden && !['menu','fin'].includes(estado))terminar('Transmisión interrumpida')})
+</script>
+</body>
+</html>
