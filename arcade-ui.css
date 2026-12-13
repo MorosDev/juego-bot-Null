@@ -1,20 +1,23 @@
 :root { --barra-arcade: 54px; }
-.arcade-salir { position: fixed; z-index: 6; top: 4px; left: max(8px, env(safe-area-inset-left)); display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #595649; border-radius: 9px; background: #211f1a; color: #ece6d4; text-decoration: none; font: 700 13px ui-monospace, monospace; touch-action: manipulation; }
-.arcade-salir:focus-visible,.arcade-acciones a:focus-visible,.arcade-acciones button:focus-visible { outline: 2px solid #efe3ac; outline-offset: 3px; }
+.arcade-salir { position: fixed; z-index: 6; top: 4px; left: max(8px, env(safe-area-inset-left)); display: inline-grid; place-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #494b55; border-radius: 9px; background: #1a1c21; color: #eaebef; text-decoration: none; font: 700 13px ui-monospace, monospace; touch-action: manipulation; }
+.arcade-salir:focus-visible,.arcade-acciones a:focus-visible,.arcade-acciones button:focus-visible { outline: 2px solid #efeff2; outline-offset: 3px; }
 #wrap { top: var(--barra-arcade); }
-.arcade-resultado { box-sizing:border-box; position: fixed; z-index: 5; inset: var(--barra-arcade) 0 0; display:grid; align-items:safe center; justify-items:center; padding:10px clamp(10px,4vw,24px); overflow:auto; overscroll-behavior:contain; background:#101111b8; color:#eee9db; touch-action:pan-y; font: 12px ui-monospace, monospace; }
+.arcade-resultado { box-sizing:border-box; position: fixed; z-index: 5; inset: var(--barra-arcade) 0 0; display:grid; align-items:safe center; justify-items:center; padding:10px clamp(10px,4vw,24px); overflow:auto; overscroll-behavior:contain; background:#0e1014c0; color:#eeeef0; touch-action:pan-y; font: 12px ui-monospace, monospace; }
 .arcade-resultado[hidden],.arcade-acciones [hidden] {display:none}
-.arcade-recibo { box-sizing:border-box; width:min(100%,350px); background:linear-gradient(155deg,#2a2924,#1a1b1c 56%); border:1px solid #675f4c; border-radius:18px; box-shadow:0 16px 70px #0008; padding:clamp(13px,4vw,24px); text-align:center; overflow-wrap:anywhere; }
-.arcade-nota { font-size:10px; color:#e4c588; letter-spacing:.10em; text-transform:uppercase; padding-bottom:11px; border-bottom:1px dashed #716855; }
+.arcade-recibo { box-sizing:border-box; width:min(100%,350px); background:linear-gradient(155deg,#292b33,#1a1b21 56%); border:1px solid #4b4e5b; border-radius:18px; box-shadow:0 16px 70px #0008; padding:clamp(13px,4vw,24px); text-align:center; overflow-wrap:anywhere; }
+.arcade-nota { font-size:10px; color:#c3c6d1; letter-spacing:.10em; text-transform:uppercase; padding-bottom:11px; border-bottom:1px dashed #565a68; }
 .arcade-titulo { font:800 clamp(21px,6.2vw,31px)/1.1 system-ui,sans-serif; letter-spacing:-.035em; margin:13px 0 7px; }
-.arcade-total { font:900 clamp(30px,9vw,51px)/1 ui-monospace,monospace; letter-spacing:-.08em; color:#f4e4bc; }
-.arcade-detalle,.arcade-record,.arcade-aviso { margin:8px 0; color:#c8c1af; font:12px/1.25 ui-monospace,monospace; }
+.arcade-total { font:900 clamp(30px,9vw,51px)/1 ui-monospace,monospace; letter-spacing:-.08em; color:#f1f1f4; }
+.arcade-detalle,.arcade-record,.arcade-aviso { margin:8px 0; color:#bfc1cb; font:12px/1.25 ui-monospace,monospace; }
 .arcade-detalle:empty,.arcade-record:empty { display:none; }
-.arcade-record { color:#d5e3b2; font-weight:700; margin-top:11px; }
+.arcade-record { color:#dde0e8; font-weight:700; margin-top:11px; }
 .arcade-acciones { display:grid; grid-template-columns:1fr; gap:7px; margin-top:15px; }
-.arcade-acciones a,.arcade-acciones button { box-sizing:border-box; display:grid; place-items:center; min-height:44px; padding:4px 8px; font:800 12px ui-monospace,monospace; border-radius:9px; border:1px solid #5d594e; text-decoration:none; color:#f1eee2; background:#252521; cursor:pointer; touch-action:manipulation; }
-.arcade-acciones .arcade-retry { background:#e7c889; color:#251c11; border-color:#e7c889; }
-.arcade-acciones .arcade-whatsapp { background:#2c473b; border-color:#607a66; }
+.arcade-acciones a,.arcade-acciones button { box-sizing:border-box; display:grid; place-items:center; min-height:44px; padding:4px 8px; font:800 12px ui-monospace,monospace; border-radius:9px; border:1px solid #494c59; text-decoration:none; color:#eeeef0; background:#262831; cursor:pointer; touch-action:manipulation; }
+.arcade-acciones .arcade-retry { background:#e3e4e8; color:#191a20; border-color:#e3e4e8; }
+.arcade-acciones .arcade-whatsapp { background:#30333d; border-color:#626679; }
 .arcade-acciones .arcade-copiar { min-height:36px; background:transparent; }
 .arcade-acciones button:disabled { opacity:.6; cursor:default; }
 .arcade-aviso { font-size:10px; margin:10px 0 0; }
+
+.arcade-recibo {box-shadow:inset 0 1px #e3e5f218,0 16px 70px #0009}
+.arcade-acciones .arcade-retry {background:linear-gradient(145deg,#f1f1f4,#d1d4dd)}

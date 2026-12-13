@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#0d0e11">
 <meta name="referrer" content="no-referrer">
 <title>NULL Arcade · La sala</title>
 <link rel="stylesheet" href="sala.css">
@@ -23,18 +23,18 @@
     </div>
     <div class="escena" aria-hidden="true">
       <svg viewBox="0 0 340 242" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="radio" x1="30" y1="70" x2="290" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#465348"/><stop offset="1" stop-color="#232b27"/></linearGradient><linearGradient id="mica" x1="75" y1="88" x2="267" y2="143" gradientUnits="userSpaceOnUse"><stop stop-color="#354535"/><stop offset="1" stop-color="#18241c"/></linearGradient></defs>
-        <ellipse cx="170" cy="219" rx="143" ry="13" fill="#111713" opacity=".7"/>
-        <path d="M68 77 221 29M214 30l15-5M105 75V65c0-6 6-10 12-10h103c8 0 12 5 12 10v10" stroke="#a49c79" stroke-width="5" stroke-linecap="round"/>
-        <rect x="32" y="74" width="276" height="144" rx="20" fill="url(#radio)" stroke="#a19d81" stroke-width="2"/>
-        <path d="M52 83h235m-235 123h235" stroke="#99a58a" stroke-opacity=".45"/>
-        <rect x="55" y="93" width="166" height="66" rx="9" fill="url(#mica)" stroke="#808979" stroke-width="2"/>
-        <path d="M68 133h140m-131-30v17m23-17v10m23-10v17m23-17v10m23-10v17m23-17v10" stroke="#9dad80" opacity=".65"/>
-        <path class="aguja" d="M170 96l-9 54" stroke="#eff4b1" stroke-width="3" stroke-linecap="round"/>
-        <text x="65" y="150" fill="#c1cda7" font-family="monospace" font-size="8" letter-spacing="3">RX • 00.0 MHz</text>
-        <circle cx="264" cy="124" r="24" fill="#222925" stroke="#9c9c7e" stroke-width="2"/><circle cx="264" cy="124" r="18" stroke="#656e5e"/><path d="M263 112l-5 12" stroke="#e2d8b2" stroke-width="2" stroke-linecap="round"/>
-        <g stroke="#18201a" stroke-width="2"><rect class="luz-radio" x="56" y="170" width="35" height="22" rx="5" fill="#b9e995"/><rect class="luz-radio" x="98" y="170" width="35" height="22" rx="5" fill="#93ced9"/><rect class="luz-radio" x="140" y="170" width="35" height="22" rx="5" fill="#ebc879"/><rect class="luz-radio" x="182" y="170" width="35" height="22" rx="5" fill="#de9da9"/></g>
-        <path d="M242 172h38m-38 9h38m-38 9h38" stroke="#111b15" stroke-width="4" stroke-linecap="round"/>
+        <defs><linearGradient id="radio" x1="30" y1="70" x2="290" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#424650"/><stop offset="1" stop-color="#25272e"/></linearGradient><linearGradient id="mica" x1="75" y1="88" x2="267" y2="143" gradientUnits="userSpaceOnUse"><stop stop-color="#31343c"/><stop offset="1" stop-color="#15171d"/></linearGradient></defs>
+        <ellipse cx="170" cy="219" rx="143" ry="13" fill="#111216" opacity=".7"/>
+        <path d="M68 77 221 29M214 30l15-5M105 75V65c0-6 6-10 12-10h103c8 0 12 5 12 10v10" stroke="#a2a5af" stroke-width="5" stroke-linecap="round"/>
+        <rect x="32" y="74" width="276" height="144" rx="20" fill="url(#radio)" stroke="#878a95" stroke-width="2"/>
+        <path d="M52 83h235m-235 123h235" stroke="#a9acb9" stroke-opacity=".45"/>
+        <rect x="55" y="93" width="166" height="66" rx="9" fill="url(#mica)" stroke="#626773" stroke-width="2"/>
+        <path d="M68 133h140m-131-30v17m23-17v10m23-10v17m23-17v10m23-10v17m23-17v10" stroke="#9da1b1" opacity=".65"/>
+        <path class="aguja" d="M170 96l-9 54" stroke="#f2f2f4" stroke-width="3" stroke-linecap="round"/>
+        <text x="65" y="150" fill="#b9becd" font-family="monospace" font-size="8" letter-spacing="3">RX • 00.0 MHz</text>
+        <circle cx="264" cy="124" r="24" fill="#202129" stroke="#8e929f" stroke-width="2"/><circle cx="264" cy="124" r="18" stroke="#616572"/><path d="M263 112l-5 12" stroke="#d7d9e1" stroke-width="2" stroke-linecap="round"/>
+        <g stroke="#15161a" stroke-width="2"><rect class="luz-radio" x="56" y="170" width="35" height="22" rx="5" fill="#dddfe7"/><rect class="luz-radio" x="98" y="170" width="35" height="22" rx="5" fill="#b5b9c7"/><rect class="luz-radio" x="140" y="170" width="35" height="22" rx="5" fill="#959aa9"/><rect class="luz-radio" x="182" y="170" width="35" height="22" rx="5" fill="#737887"/></g>
+        <path d="M242 172h38m-38 9h38m-38 9h38" stroke="#111218" stroke-width="4" stroke-linecap="round"/>
       </svg>
     </div>
   </section>
@@ -44,12 +44,12 @@
 </main>
 <script>
 const JUEGOS = [
-  {id:'nave',nombre:'Nave',desc:'Oleadas, mejoras y un jefe final',col:'#c4adf5',tinte:'#392c51',arte:'<path d="M90 26l30 37-30-10-30 10 30-37Z" fill="currentColor"/><path d="M88 62l2 13 3-13" stroke="#efca87" stroke-width="3"/><path d="M28 31h2m118 17h3m-115 14h3m91-45h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="45" r="5" fill="#302540"/>'},
-  {id:'serpiente',nombre:'Serpiente',desc:'Come y crece sin chocar',col:'#9edeb8',tinte:'#233e34',arte:'<path d="M33 65h44V35h44" stroke="currentColor" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><rect x="115" y="25" width="28" height="20" rx="7" fill="#cdf6b2"/><circle cx="135" cy="31" r="2" fill="#263b2c"/><circle cx="135" cy="39" r="2" fill="#263b2c"/><path d="M149 58l8 8-8 8-8-8Z" fill="#f3a0ab"/>'},
-  {id:'aleteo',nombre:'Aleteo',desc:'Vuela entre tubos cada vez más cerrados',col:'#efcb87',tinte:'#443721',arte:'<path d="M32 0v26m0 45v14m111-85v15m0 54v16" stroke="currentColor" stroke-width="16" opacity=".48"/><ellipse cx="89" cy="43" rx="17" ry="13" fill="currentColor"/><circle cx="94" cy="39" r="2.5" fill="#30271b"/><path d="M105 43l11 4-11 4M82 43l-13 5 12 4" fill="#f2a06e"/>'},
-  {id:'ladrillos',nombre:'Ladrillos',desc:'Rompe todos los bloques',col:'#eaa7a3',tinte:'#452e33',arte:'<path d="M30 27h30m15 0h30m15 0h30M51 41h30m15 0h30" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="121" cy="57" r="4" fill="#f6deb2"/><path d="M58 70h42" stroke="#f4ddd0" stroke-width="5" stroke-linecap="round"/>'},
-  {id:'2048',nombre:'2048',desc:'Junta números iguales',col:'#9dcbd9',tinte:'#2b3d47',arte:'<rect x="55" y="17" width="32" height="24" rx="4" fill="#98bcce"/><rect x="92" y="17" width="32" height="24" rx="4" fill="#d5d6b4"/><rect x="55" y="45" width="32" height="24" rx="4" fill="#618294"/><rect x="92" y="45" width="32" height="24" rx="4" fill="#87a5ad"/><text x="71" y="33" fill="#183039">8</text><text x="108" y="33" fill="#273232">64</text><text x="71" y="61" fill="#edf3e8">2</text><text x="108" y="61" fill="#1c3740">4</text>'},
-  {id:'frecuencia',nombre:'Frecuencia Cero',desc:'Repite la señal de la radio',col:'#bdde9d',tinte:'#344332',arte:'<path d="M44 32l75-17" stroke="#cabc92" stroke-width="2"/><rect x="40" y="30" width="100" height="39" rx="7" fill="#435b41" stroke="currentColor"/><path d="M50 49h18l5-8 7 12 8-10 8 6h11" stroke="currentColor" stroke-width="2" fill="none"/><path d="M53 59h8m7 0h8m7 0h8m7 0h8" stroke="#e5c680" stroke-width="4" stroke-linecap="round"/><circle cx="123" cy="49" r="8" stroke="currentColor" fill="none"/>'}
+  {id:'nave',nombre:'Nave',desc:'Oleadas, mejoras y un jefe final',col:'#d7dae3',tinte:'#2d303a',arte:'<path d="M90 26l30 37-30-10-30 10 30-37Z" fill="currentColor"/><path d="M88 62l2 13 3-13" stroke="#bfc3ce" stroke-width="3"/><path d="M28 31h2m118 17h3m-115 14h3m91-45h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="45" r="5" fill="#323642"/>'},
+  {id:'serpiente',nombre:'Serpiente',desc:'Come y crece sin chocar',col:'#c6cad6',tinte:'#292d35',arte:'<path d="M33 65h44V35h44" stroke="currentColor" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><rect x="115" y="25" width="28" height="20" rx="7" fill="#eceef2"/><circle cx="135" cy="31" r="2" fill="#2a2d36"/><circle cx="135" cy="39" r="2" fill="#2a2d36"/><path d="M149 58l8 8-8 8-8-8Z" fill="#9ea4b6"/>'},
+  {id:'aleteo',nombre:'Aleteo',desc:'Vuela entre tubos cada vez más cerrados',col:'#d5d8df',tinte:'#2e3139',arte:'<path d="M32 0v26m0 45v14m111-85v15m0 54v16" stroke="currentColor" stroke-width="16" opacity=".48"/><ellipse cx="89" cy="43" rx="17" ry="13" fill="currentColor"/><circle cx="94" cy="39" r="2.5" fill="#262933"/><path d="M105 43l11 4-11 4M82 43l-13 5 12 4" fill="#aeb4c3"/>'},
+  {id:'ladrillos',nombre:'Ladrillos',desc:'Rompe todos los bloques',col:'#c2c7d3',tinte:'#2b2e36',arte:'<path d="M30 27h30m15 0h30m15 0h30M51 41h30m15 0h30" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="121" cy="57" r="4" fill="#eceedf"/><path d="M58 70h42" stroke="#e1e4eb" stroke-width="5" stroke-linecap="round"/>'},
+  {id:'2048',nombre:'2048',desc:'Junta números iguales',col:'#cfd3df',tinte:'#2e323c',arte:'<rect x="55" y="17" width="32" height="24" rx="4" fill="#b5bac7"/><rect x="92" y="17" width="32" height="24" rx="4" fill="#e2e5ed"/><rect x="55" y="45" width="32" height="24" rx="4" fill="#626977"/><rect x="92" y="45" width="32" height="24" rx="4" fill="#9198a8"/><text x="71" y="33" fill="#1e212a">8</text><text x="108" y="33" fill="#242731">64</text><text x="71" y="61" fill="#f2f2f5">2</text><text x="108" y="61" fill="#1c1f28">4</text>'},
+  {id:'frecuencia',nombre:'Frecuencia Cero',desc:'Repite la señal de la radio',col:'#cfd3df',tinte:'#31343d',arte:'<path d="M44 32l75-17" stroke="#a5aab8" stroke-width="2"/><rect x="40" y="30" width="100" height="39" rx="7" fill="#434750" stroke="currentColor"/><path d="M50 49h18l5-8 7 12 8-10 8 6h11" stroke="currentColor" stroke-width="2" fill="none"/><path d="M53 59h8m7 0h8m7 0h8m7 0h8" stroke="#bcc0cd" stroke-width="4" stroke-linecap="round"/><circle cx="123" cy="49" r="8" stroke="currentColor" fill="none"/>'}
 ]
 const sufijo = location.search
 const piloto = (new URLSearchParams(sufijo).get('n') || '').replace(/[\u0000-\u001f]/g, '').slice(0,18)
