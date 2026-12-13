@@ -107,15 +107,12 @@ function pantallaMenu(titulo, lineas, rec, t) {
   dibujarVolver()
 }
 function pantallaFin(titulo, puntos, extra, nuevo, rec, listo, t) {
-  x.fillStyle = 'rgba(11,7,18,.82)'; x.fillRect(0, 0, W, H)
-  texto(titulo, W / 2, 230, 30, ROJO, '900')
-  texto(String(Math.floor(puntos)), W / 2, 295, 44, '#ffffff', '900')
-  if (extra) texto(extra, W / 2, 322, 13, GRIS, '400')
-  if (nuevo) texto('¡NUEVO RÉCORD!', W / 2, 365, 16, ORO, '900')
-  else texto('Récord: ' + Math.floor(rec), W / 2, 365, 13, GRIS2, '700')
-  const conCodigo = dibujarCodigo(puntos)
-  if (listo && Math.floor(t / 30) % 2 === 0) texto('TOCA PARA REINTENTAR', W / 2, conCodigo ? 505 : 450, 15, '#ffffff', '900')
-  dibujarVolver()
+  mejorSesion = Math.max(mejorSesion, Math.floor(puntos))
+  NullArcade.resultado({
+    juego: 'Serpiente', titulo, puntos, detalle: extra, nuevo, record: rec, listo,
+    codigo: boleto && mejorSesion > 0 ? codigoDe(mejorSesion) : '',
+    reiniciar: () => { if (estado === 'fin' && Date.now() > finEn) { initAudio(); reiniciar(); estado = 'juego' } }
+  })
 }
 function pantallaPausa() {
   x.fillStyle = 'rgba(11,7,18,.75)'; x.fillRect(0, 0, W, H)
@@ -155,13 +152,7 @@ let mejorSesion = 0
 function huella(s) { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 } return h >>> 0 }
 function firma(tk, j, p) { return huella('null-arcade-v1|' + tk + '|' + j + '|' + p).toString(36).toUpperCase().padStart(7, '0').slice(-5) }
 function codigoDe(p) { const j = LETRA[JUEGO]; return j + '-' + p + '-' + firma(boleto, j, p) }
-function dibujarCodigo(puntos) {
-  if (!boleto) return false
-  mejorSesion = Math.max(mejorSesion, Math.floor(puntos))
-  if (mejorSesion > 0) NullArcade.mostrar(codigoDe(mejorSesion))
-  else NullArcade.mostrar('')
-  return mejorSesion > 0
-}
+
 
 const JUEGO = 'serpiente'
 // NULL · Serpiente
@@ -182,7 +173,7 @@ function libre() {
 }
 
 function reiniciar() {
-  NullArcade.mostrar('')
+  NullArcade.ocultarResultado()
   cuerpo = [{ x: 9, y: 16 }, { x: 9, y: 17 }, { x: 9, y: 18 }]
   dir = 'arriba'; cola = []; comida = null; comida = libre(); oro = null
   puntos = 0; paso = 150; acum = 0; nuevoRecord = false; comidas = 0

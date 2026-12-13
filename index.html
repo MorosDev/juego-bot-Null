@@ -1,66 +1,75 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0b0712">
-<title>NULL · Arcade</title>
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; min-height: 100%; background: #0b0712; color: #e9e4f5; font-family: ui-monospace, Menlo, Consolas, monospace; }
-  body { background: radial-gradient(ellipse at top, #1a1030 0%, #0b0712 60%) fixed; }
-  main { max-width: 440px; margin: 0 auto; padding: 36px 18px 40px; }
-  h1 { margin: 0; text-align: center; font-size: 34px; letter-spacing: 12px; font-weight: 900; color: #fff; padding-left: 12px; }
-  .sub { text-align: center; color: #8b5cf6; letter-spacing: 6px; font-size: 13px; font-weight: 700; margin-top: 6px; }
-  .piloto { text-align: center; color: #22d3ee; font-weight: 700; font-size: 14px; margin-top: 18px; min-height: 18px; }
-  .lista { margin-top: 26px; display: grid; gap: 12px; }
-  a.juego { display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-decoration: none; color: inherit;
-    background: #140e22; border: 1px solid #2a1f3d; border-radius: 14px; transition: transform .08s, border-color .15s, background .15s; }
-  a.juego:active { transform: scale(.98); }
-  a.juego:hover, a.juego:focus-visible { border-color: #8b5cf6; background: #1a1230; outline: none; }
-  .icono { width: 46px; height: 46px; flex: none; border-radius: 10px; background: #0f0a18; border: 1px solid #2a1f3d; display: grid; place-items: center; }
-  .texto { flex: 1; min-width: 0; }
-  .nombre { font-weight: 900; font-size: 16px; color: #fff; letter-spacing: 1px; }
-  .desc { font-size: 12px; color: #b8b0cc; margin-top: 3px; }
-  .rec { font-size: 11px; color: #8a80a6; text-align: right; flex: none; }
-  .rec b { display: block; color: #fbbf24; font-size: 14px; }
-  footer { text-align: center; color: #5b5272; font-size: 11px; margin-top: 30px; }
-</style>
+<title>NULL Arcade · La sala</title>
+<link rel="stylesheet" href="sala.css">
 </head>
 <body>
 <main>
-  <h1>NULL</h1>
-  <div class="sub">A R C A D E</div>
-  <div class="piloto" id="piloto"></div>
-  <nav aria-label="Juegos del arcade" class="lista" id="lista"></nav>
-  <footer>Elige un juego · tu récord se guarda en este celular<br><a href="forja/" style="color:#8b5cf6">✦ Forja ANSI: arte para tu terminal</a></footer>
+  <header class="topbar">
+    <div class="marca"><i class="luz" aria-hidden="true"></i> NULL / ARCADE</div>
+    <div id="piloto">MODO LIBRE</div>
+  </header>
+  <section class="marquesina" aria-labelledby="destacada">
+    <div class="bio">
+      <div class="placa">01 / EN MARQUESINA</div>
+      <h1 id="destacada">Frecuencia<br>Cero</h1>
+      <p>La radio volvió a encenderse. Escucha o mira el patrón y devuélvele la señal.</p>
+      <a id="jugar" class="jugar" href="frecuencia.html">Jugar <span aria-hidden="true">▶</span></a>
+    </div>
+    <div class="escena" aria-hidden="true">
+      <svg viewBox="0 0 340 242" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="radio" x1="30" y1="70" x2="290" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#465348"/><stop offset="1" stop-color="#232b27"/></linearGradient><linearGradient id="mica" x1="75" y1="88" x2="267" y2="143" gradientUnits="userSpaceOnUse"><stop stop-color="#354535"/><stop offset="1" stop-color="#18241c"/></linearGradient></defs>
+        <ellipse cx="170" cy="219" rx="143" ry="13" fill="#111713" opacity=".7"/>
+        <path d="M68 77 221 29M214 30l15-5M105 75V65c0-6 6-10 12-10h103c8 0 12 5 12 10v10" stroke="#a49c79" stroke-width="5" stroke-linecap="round"/>
+        <rect x="32" y="74" width="276" height="144" rx="20" fill="url(#radio)" stroke="#a19d81" stroke-width="2"/>
+        <path d="M52 83h235m-235 123h235" stroke="#99a58a" stroke-opacity=".45"/>
+        <rect x="55" y="93" width="166" height="66" rx="9" fill="url(#mica)" stroke="#808979" stroke-width="2"/>
+        <path d="M68 133h140m-131-30v17m23-17v10m23-10v17m23-17v10m23-10v17m23-17v10" stroke="#9dad80" opacity=".65"/>
+        <path class="aguja" d="M170 96l-9 54" stroke="#eff4b1" stroke-width="3" stroke-linecap="round"/>
+        <text x="65" y="150" fill="#c1cda7" font-family="monospace" font-size="8" letter-spacing="3">RX • 00.0 MHz</text>
+        <circle cx="264" cy="124" r="24" fill="#222925" stroke="#9c9c7e" stroke-width="2"/><circle cx="264" cy="124" r="18" stroke="#656e5e"/><path d="M263 112l-5 12" stroke="#e2d8b2" stroke-width="2" stroke-linecap="round"/>
+        <g stroke="#18201a" stroke-width="2"><rect class="luz-radio" x="56" y="170" width="35" height="22" rx="5" fill="#b9e995"/><rect class="luz-radio" x="98" y="170" width="35" height="22" rx="5" fill="#93ced9"/><rect class="luz-radio" x="140" y="170" width="35" height="22" rx="5" fill="#ebc879"/><rect class="luz-radio" x="182" y="170" width="35" height="22" rx="5" fill="#de9da9"/></g>
+        <path d="M242 172h38m-38 9h38m-38 9h38" stroke="#111b15" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+  <div class="cabina"><h2>Todas las máquinas</h2><span>06 disponibles</span></div>
+  <nav id="lista" class="lista" aria-label="Juegos del arcade"></nav>
+  <footer><span>NULL ARCADE / SALA 01</span><a href="forja/">Forja ANSI ↗</a></footer>
 </main>
 <script>
 const JUEGOS = [
-  { id: 'frecuencia', nombre: 'FRECUENCIA CERO', desc: 'Escucha o mira la señal y repítela', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 7l14-5M3 10h20v13H3z" stroke="#a8f7a0" stroke-width="2" fill="none"/><circle cx="9" cy="16.5" r="3" fill="#a8f7a0"/><path d="M15 15h5m-5 4h5" stroke="#a8f7a0" stroke-width="2"/></svg>' },
-  { id: 'nave', nombre: 'NAVE', desc: 'Oleadas, mejoras y un jefe final', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3 L23 22 L13 18 L3 22 Z" fill="#fff"/><circle cx="13" cy="14" r="2.5" fill="#8b5cf6"/></svg>' },
-  { id: 'serpiente', nombre: 'SERPIENTE', desc: 'Come y crece sin chocar', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="4" y="14" width="6" height="6" fill="#7c4ddb"/><rect x="10" y="14" width="6" height="6" fill="#8b5cf6"/><rect x="16" y="14" width="6" height="6" fill="#fff"/><circle cx="19" cy="7" r="3" fill="#f43f5e"/></svg>' },
-  { id: 'aleteo', nombre: 'ALETEO', desc: 'Vuela entre tubos que se van cerrando', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="19" y="0" width="6" height="8" fill="#8b5cf6"/><rect x="19" y="18" width="6" height="8" fill="#8b5cf6"/><circle cx="10" cy="13" r="6" fill="#fff"/><path d="M15 12 L20 13.5 L15 15 Z" fill="#fbbf24"/></svg>' },
-  { id: 'ladrillos', nombre: 'LADRILLOS', desc: 'Rompe todos los bloques', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="3" width="10" height="5" fill="#f43f5e"/><rect x="14" y="3" width="10" height="5" fill="#fbbf24"/><rect x="2" y="10" width="10" height="5" fill="#34d399"/><circle cx="17" cy="16" r="2.5" fill="#22d3ee"/><rect x="6" y="21" width="14" height="3" fill="#fff"/></svg>' },
-  { id: '2048', nombre: '2048', desc: 'Junta números iguales', svg: '<svg width="26" height="26" viewBox="0 0 26 26"><rect x="2" y="2" width="10" height="10" rx="2" fill="#8b5cf6"/><rect x="14" y="2" width="10" height="10" rx="2" fill="#22d3ee"/><rect x="2" y="14" width="10" height="10" rx="2" fill="#38265c"/><rect x="14" y="14" width="10" height="10" rx="2" fill="#fbbf24"/></svg>' }
+  {id:'nave',nombre:'Nave',desc:'Oleadas, mejoras y un jefe final',col:'#c4adf5',tinte:'#392c51',arte:'<path d="M90 26l30 37-30-10-30 10 30-37Z" fill="currentColor"/><path d="M88 62l2 13 3-13" stroke="#efca87" stroke-width="3"/><path d="M28 31h2m118 17h3m-115 14h3m91-45h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="45" r="5" fill="#302540"/>'},
+  {id:'serpiente',nombre:'Serpiente',desc:'Come y crece sin chocar',col:'#9edeb8',tinte:'#233e34',arte:'<path d="M33 65h44V35h44" stroke="currentColor" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><rect x="115" y="25" width="28" height="20" rx="7" fill="#cdf6b2"/><circle cx="135" cy="31" r="2" fill="#263b2c"/><circle cx="135" cy="39" r="2" fill="#263b2c"/><path d="M149 58l8 8-8 8-8-8Z" fill="#f3a0ab"/>'},
+  {id:'aleteo',nombre:'Aleteo',desc:'Vuela entre tubos cada vez más cerrados',col:'#efcb87',tinte:'#443721',arte:'<path d="M32 0v26m0 45v14m111-85v15m0 54v16" stroke="currentColor" stroke-width="16" opacity=".48"/><ellipse cx="89" cy="43" rx="17" ry="13" fill="currentColor"/><circle cx="94" cy="39" r="2.5" fill="#30271b"/><path d="M105 43l11 4-11 4M82 43l-13 5 12 4" fill="#f2a06e"/>'},
+  {id:'ladrillos',nombre:'Ladrillos',desc:'Rompe todos los bloques',col:'#eaa7a3',tinte:'#452e33',arte:'<path d="M30 27h30m15 0h30m15 0h30M51 41h30m15 0h30" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="121" cy="57" r="4" fill="#f6deb2"/><path d="M58 70h42" stroke="#f4ddd0" stroke-width="5" stroke-linecap="round"/>'},
+  {id:'2048',nombre:'2048',desc:'Junta números iguales',col:'#9dcbd9',tinte:'#2b3d47',arte:'<rect x="55" y="17" width="32" height="24" rx="4" fill="#98bcce"/><rect x="92" y="17" width="32" height="24" rx="4" fill="#d5d6b4"/><rect x="55" y="45" width="32" height="24" rx="4" fill="#618294"/><rect x="92" y="45" width="32" height="24" rx="4" fill="#87a5ad"/><text x="71" y="33" fill="#183039">8</text><text x="108" y="33" fill="#273232">64</text><text x="71" y="61" fill="#edf3e8">2</text><text x="108" y="61" fill="#1c3740">4</text>'},
+  {id:'frecuencia',nombre:'Frecuencia Cero',desc:'Repite la señal de la radio',col:'#bdde9d',tinte:'#344332',arte:'<path d="M44 32l75-17" stroke="#cabc92" stroke-width="2"/><rect x="40" y="30" width="100" height="39" rx="7" fill="#435b41" stroke="currentColor"/><path d="M50 49h18l5-8 7 12 8-10 8 6h11" stroke="currentColor" stroke-width="2" fill="none"/><path d="M53 59h8m7 0h8m7 0h8m7 0h8" stroke="#e5c680" stroke-width="4" stroke-linecap="round"/><circle cx="123" cy="49" r="8" stroke="currentColor" fill="none"/>'}
 ]
-let piloto = ''
-try { piloto = (new URLSearchParams(location.search).get('n') || '').replace(/[\u0000-\u001f]/g, '').slice(0, 18) } catch (e) {}
-if (piloto) document.getElementById('piloto').textContent = 'Piloto: ' + piloto
-const lista = document.getElementById('lista')
-JUEGOS.forEach(j => {
-  let rec = 0
-  try { rec = parseInt(localStorage.getItem('null_rec_' + (j.id === 'nave' ? 'nave-campana' : j.id)) || '0', 10) || 0 } catch (e) {}
-  const a = document.createElement('a')
-  a.className = 'juego'
-  a.href = j.id + '.html' + location.search
-  a.innerHTML = '<div class="icono">' + j.svg + '</div><div class="texto"><div class="nombre"></div><div class="desc"></div></div>' + (rec ? '<div class="rec">RÉCORD<b></b></div>' : '')
-  a.querySelector('.nombre').textContent = j.nombre
-  a.querySelector('.desc').textContent = j.desc
-  if (rec) a.querySelector('.rec b').textContent = rec
+const sufijo = location.search
+const piloto = (new URLSearchParams(sufijo).get('n') || '').replace(/[\u0000-\u001f]/g, '').slice(0,18)
+if(piloto) document.getElementById('piloto').textContent='PILOTO / '+piloto
+document.getElementById('jugar').href='frecuencia.html'+sufijo
+const lista=document.getElementById('lista')
+for(const j of JUEGOS){
+  let rec=0
+  try{rec=Number(localStorage.getItem('null_rec_'+(j.id==='nave'?'nave-campana':j.id)))||0}catch(_){}
+  const a=document.createElement('a')
+  a.className='juego';a.href=j.id+'.html'+sufijo
+  a.style.setProperty('--acento',j.col);a.style.setProperty('--tinte',j.tinte)
+  a.innerHTML='<div class="arte" aria-hidden="true"><svg viewBox="0 0 180 85" fill="none" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace">'+j.arte+'</svg></div><div class="info"><div class="nombre"></div><div class="desc"></div><small class="rec"></small></div>'
+  a.querySelector('.nombre').textContent=j.nombre
+  a.querySelector('.desc').textContent=j.desc
+  const detalle=a.querySelector('.rec')
+  if(rec) detalle.textContent='RÉCORD / '+rec
+  else detalle.remove()
   lista.appendChild(a)
-})
+}
 </script>
 </body>
 </html>

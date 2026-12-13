@@ -25,16 +25,15 @@ p {font-size:13px;line-height:1.4;color:#c0d0d1}
 #estado {font-weight:800;color:#d6f8cb;font-size:14px}
 #nota {display:block;color:#abc7b2;font-size:11px;margin-top:5px;min-height:14px}
 .pads {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-button,.cobro a {font:700 13px ui-monospace,monospace;border:1px solid #7b907f;color:#ebf7eb;background:#26362e;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button {font:700 13px ui-monospace,monospace;border:1px solid #7b907f;color:#ebf7eb;background:#26362e;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;touch-action:manipulation;text-decoration:none}
 button:focus-visible,a:focus-visible {outline:2px solid #f7e69c;outline-offset:2px}
 .pad {border-color:var(--tono);min-height:54px;background:#252d33;color:var(--tono);display:grid;place-items:center;font-size:19px}
 .pad span {font-size:10px}
 .pad[data-flash] {background:var(--tono);color:#10151a;box-shadow:0 0 14px var(--tono)}
 .pad[aria-disabled=true] {cursor:default}
-.acciones,.cobro {display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acciones {display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .acciones button:first-child {flex:1;background:#c2efaa;color:#142119;border-color:#c2efaa}
-.cobro[hidden],.acciones button[hidden] {display:none}
-.cobro a {display:inline-grid;place-items:center}
+.acciones button[hidden] {display:none}
 #resultado {font-size:12px;margin:10px 0 0;min-height:17px}
 </style>
 </head>
@@ -60,10 +59,6 @@ button:focus-visible,a:focus-visible {outline:2px solid #f7e69c;outline-offset:2
   <div class="acciones">
     <button id="inicio" type="button">Sintonizar</button>
     <button id="audio" type="button" aria-pressed="false">Sonido: sí</button>
-  </div>
-  <div class="cobro" hidden>
-    <a target="_blank" rel="noopener noreferrer">Cobrar en WhatsApp</a>
-    <button type="button">Copiar código</button>
   </div>
   <p id="resultado" aria-live="polite"></p>
 </div>
@@ -122,13 +117,12 @@ function terminar(mensaje){
   el('#resultado').textContent=puntos+' puntos · '+(puntos>record?'Nuevo récord':'Récord: '+record)
   el('#inicio').hidden=false;el('#inicio').textContent='Reintentar'
   mejor=Math.max(mejor,puntos)
-  const caja=el('.cobro');caja.hidden=!hayBoleto||!mejor
-  if(!caja.hidden)caja.querySelector('a').href=NullArcade.urlCobro(codigo(mejor))
-}
-el('.cobro button').onclick=async (e)=>{
-  const b=e.currentTarget
-  if(await NullArcade.copiar(codigo(mejor))){b.textContent='¡Copiado!';setTimeout(()=>{b.textContent='Copiar código'},1500)}
-  else el('#resultado').textContent='Código: '+codigo(mejor)
+  NullArcade.resultado({
+    juego: 'Frecuencia Cero', titulo: mensaje, puntos, detalle: 'Ronda ' + ronda,
+    nuevo: puntos > record, record: Math.max(record,puntos),
+    codigo: hayBoleto && mejor ? codigo(mejor) : '', listo: true,
+    reiniciar: () => el('#inicio').click()
+  })
 }
 async function transmitir(){
   const k=++token;entrada=0;datos()
@@ -182,7 +176,7 @@ for(let i=0;i<4;i++)pads[i].onclick=()=>jugar(i)
 addEventListener('keydown',e=>{if(!e.repeat && /^[1-4]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey)jugar(+e.key-1)})
 el('#inicio').onclick=()=>{
   cancelar();reanudarAudio();ronda=0;puntos=0
-  el('#inicio').hidden=true;el('#resultado').textContent='';el('.cobro').hidden=true
+  el('#inicio').hidden=true;el('#resultado').textContent='';NullArcade.ocultarResultado()
   nuevaRonda()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden && !['menu','fin'].includes(estado))terminar('Transmisión interrumpida')})

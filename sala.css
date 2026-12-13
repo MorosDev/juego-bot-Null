@@ -1,0 +1,42 @@
+:root{color-scheme:dark;--fondo:#101114;--tinta:#f3efdf;--muted:#aeb0ab;--linea:#383a3b;--laton:#eac887;--font:ui-monospace,Menlo,Consolas,monospace;font-family:var(--font);color:var(--tinta);background:var(--fondo)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 48% 0,#262521,transparent 58rem);min-height:100vh}
+main{max-width:1040px;margin:auto;padding:20px clamp(13px,4vw,32px) 32px}
+a,button{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible{outline:2px solid #fff2bd;outline-offset:4px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0 15px;border-bottom:1px solid var(--linea);min-height:48px}
+.marca{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900;letter-spacing:.10em;white-space:nowrap}
+.luz{width:8px;height:8px;border-radius:50%;background:#dec382;box-shadow:0 0 9px #debb6a88;display:inline-block}
+#piloto{color:#c1bcaa;font-size:10px;text-align:right;overflow-wrap:anywhere}
+.marquesina{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:12px;background:#1b2220;border:1px solid #47574b;border-radius:20px;margin-top:18px;min-height:258px;overflow:hidden;position:relative;isolation:isolate}
+.marquesina::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 100% 10%,#4b694242,transparent 72%),repeating-linear-gradient(0deg,#0000 0 5px,#769b6b0b 5px 6px);z-index:-1;pointer-events:none}
+.bio{padding:22px 0 22px clamp(12px,5vw,40px)}
+.placa{color:#c3d5a4;font-size:10px;letter-spacing:.14em;font-weight:700}
+h1{font:900 clamp(25px,6.3vw,60px)/.9 system-ui,sans-serif;letter-spacing:-.07em;margin:10px 0 11px}
+.bio p{font:500 clamp(11px,2.6vw,15px)/1.4 system-ui,sans-serif;color:#d7dfce;margin:0 0 14px;max-width:250px}
+.jugar{display:inline-flex;align-items:center;justify-content:space-between;gap:13px;min-height:44px;padding:0 12px;border-radius:9px;background:#dbe8ae;color:#182111;text-decoration:none;font-size:12px;font-weight:900}
+.escena{padding-right:8px;display:grid;place-items:center;min-width:0}
+.escena svg{width:100%;overflow:visible;max-width:470px;height:auto;display:block}
+.aguja{transform-origin:170px 96px;animation:barrido 4.2s ease-in-out infinite}
+.luz-radio{animation:radio 4.2s infinite}
+.luz-radio:nth-of-type(2){animation-delay:.12s}.luz-radio:nth-of-type(3){animation-delay:.24s}.luz-radio:nth-of-type(4){animation-delay:.36s}
+@keyframes barrido{0%,100%{transform:rotate(-23deg)}38%{transform:rotate(13deg)}65%{transform:rotate(23deg)}85%{transform:rotate(20deg)}}
+@keyframes radio{0%,49%,100%{opacity:.4}60%,88%{opacity:1}}
+.cabina{display:flex;justify-content:space-between;align-items:end;margin:23px 0 10px;gap:5px}
+.cabina h2{margin:0;font:800 21px/1 system-ui,sans-serif;letter-spacing:-.035em}
+.cabina span{font-size:10px;color:var(--muted)}
+.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2vw,14px)}
+.juego{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;border:1px solid #343638;border-radius:14px;text-decoration:none;color:inherit;overflow:hidden;background:#1a1b1e}
+.juego:hover{border-color:var(--acento)}
+.juego:active,.jugar:active{transform:translateY(1px)}
+.arte{width:100%;min-height:62px;display:grid;place-items:center;color:var(--acento);background:radial-gradient(ellipse at center,var(--tinte),#151719 90%);border-bottom:1px solid #3b3c3b;overflow:hidden}
+.arte svg{display:block;width:100%;height:auto;max-height:100px}
+.info{padding:8px 9px 10px;min-width:0}
+.nombre{font:800 clamp(13px,3.85vw,21px)/1.1 system-ui,sans-serif}
+.desc{font:500 clamp(10px,2.4vw,13px)/1.25 system-ui,sans-serif;color:#bcc0ba;margin-top:4px}
+.rec{display:block;color:var(--acento);font-size:9px;line-height:1.3;margin-top:7px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--linea);margin-top:22px;padding-top:15px;display:flex;justify-content:space-between;gap:8px;color:#b4b1a9;font-size:10px}
+footer a{color:var(--laton)}
+@media (min-width:650px){.info{padding:12px 15px}.arte svg{max-height:126px}.marquesina{min-height:310px}.cabina{margin-top:28px}.topbar{padding-bottom:18px}}
+@media (max-width:390px){.marquesina{min-height:205px;gap:0}.bio{padding-top:14px;padding-bottom:14px}.escena{padding-right:5px}.placa{font-size:8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

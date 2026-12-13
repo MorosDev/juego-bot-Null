@@ -46,7 +46,7 @@ test('starting Aleteo difficulty is unchanged and progresses smoothly',()=>{
   assert.equal(p.run('dificultad(0).separacion'),210);
   assert.ok(p.run('dificultad(25).vel > dificultad(4).vel && dificultad(25).hueco < dificultad(4).hueco'));
   p.run("estado='fin'; puntos=12; dibujar()");
-  assert.match(p.children[0].children[0].href,/!arcade%20cobrar%20A-12-/);
+  assert.match(p.children[0].children[0].children[5].children[1].href,/!arcade%20cobrar%20A-12-/);
   p.run('reiniciar()');assert.equal(p.children[0].hidden,true);
 });
 test('Frecuencia echoes notes, supports mute and produces the canonical bot code',async()=>{
@@ -57,7 +57,7 @@ test('Frecuencia echoes notes, supports mute and produces the canonical bot code
   assert.equal(p.run('estado'),'transicion');
   assert.equal(p.run('puntos'),53);
   p.run("terminar('Prueba')");
-  assert.match(p.el('.cobro').children[0].href,/wa.me\/521234567890\?text=!arcade%20cobrar%20F-53-[A-Z0-9]{5}$/);
+  assert.match(p.children[0].children[0].children[5].children[1].href,/wa.me\/521234567890\?text=!arcade%20cobrar%20F-53-[A-Z0-9]{5}$/);
   await p.run("NullArcade.copiar(codigo(53))");assert.match(p.copy(),/^!arcade cobrar F-53-/);
 });
 test('legacy links without wa can still open WhatsApp and copy',()=>{
@@ -69,4 +69,24 @@ test('Nave campaign stores a separate record and sends the new code type',()=>{
  const p=browser('nave.html');
  assert.equal(p.run('LETRA.nave'),'V');
  assert.ok(p.run("reiniciar(); dibujar(); true"));
+});
+
+test('portada conserva el boleto tanto en el destacado como en las seis máquinas',()=>{
+ const p=browser('index.html');
+ const t='?n=Ivo&t=ABCD1234&wa=521234567890&p=%21';
+ assert.equal(p.el('#jugar').href,'frecuencia.html'+t);
+ assert.ok(p.el('#lista').children.every(x=>x.href.endsWith(t)));
+ const css=read('sala.css');
+ assert.match(css,/prefers-reduced-motion/);
+ assert.match(css,/repeat\(2,minmax\(0,1fr\)\)/);
+});
+test('la pantalla de fin ofrece reintentar, oculta cobro sin boleto y no atrapa Salir',()=>{
+ const p=browser('aleteo.html','');
+ p.run("estado='fin'; puntos=8; dibujar()");
+ const panel=p.children[0], actions=panel.children[0].children[5], [retry,wa,copia]=actions.children;
+ assert.equal(panel.hidden,false);assert.equal(retry.disabled,false);
+ assert.equal(wa.hidden,true);assert.equal(copia.hidden,true);
+ retry.events.click[0]();
+ assert.equal(p.run('estado'),'juego');
+ assert.equal(panel.hidden,true);
 });
