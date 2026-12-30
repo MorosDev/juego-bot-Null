@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Pasillo D</title>
+<meta name="claude:search" content="Juego corto de terror psicológico en primera persona, para celular y computadora. Te quedas encerrado en unas bodegas y una voz te guía por radio mientras alguien te busca en el laberinto. Gráficos 3D estilo PS1, escondites, persecución y sigilo. Survival horror.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="description" content="Te quedaste encerrado en unas bodegas. Alguien te guía por radio.">
+<meta property="og:title" content="Pasillo D"><meta property="og:description" content="Te quedaste encerrado en unas bodegas. Alguien te guía por radio.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://morosdev.github.io/juego-bot-Null/pasillo-d/">
+<meta property="og:image" content="https://morosdev.github.io/juego-bot-Null/pasillo-d/vista.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="theme-color" content="#000000">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#e0d9c7;font:17px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;color-scheme:dark}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
+#carga{position:fixed;inset:0;display:grid;align-content:center;gap:14px;padding:0 8vw;background:#000}
+h1{margin:0;font-size:clamp(40px,9vw,64px);line-height:1;font-weight:400}
+p{margin:0;max-width:34em}
+#barra{height:6px;background:#2a2622;max-width:420px}#barra i{display:block;height:100%;width:0;background:#b3261b}
+</style></head><body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="carga" role="status"><h1>Pasillo D</h1><p id="msg">Cargando. Ponte audífonos.</p><div id="barra"><i></i></div></div>
+<script src="index.js"></script>
+<script>
+const CFG={"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 2692576, "index.wasm": 38057390}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4, "serviceWorker": ""};
+const caja=document.getElementById('carga'),msg=document.getElementById('msg'),barra=document.querySelector('#barra i');
+const falla=t=>{caja.style.display='grid';msg.textContent=t};
+// El motor va en dos archivos por tamaño; aquí se vuelven a unir en una sola respuesta.
+const pedir=window.fetch.bind(window);
+window.fetch=(u,o)=>{
+  if(!String(u.url||u).includes('index.wasm'))return pedir(u,o);
+  return Promise.all(['motor-1.wasm','motor-2.wasm'].map(f=>pedir(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.body}))).then(([a,b])=>{
+    const s=new ReadableStream({async start(c){for(const x of [a,b]){const r=x.getReader();for(;;){const {done,value}=await r.read();if(done)break;c.enqueue(value)}}c.close()}});
+    return new Response(s,{headers:{'Content-Type':'application/wasm'}})})};
+// Audio: si el marco bloquea los módulos del motor, se prueban por blob: y data:, y al final con nodos normales.
+if(window.AudioWorklet){
+  const cargar=AudioWorklet.prototype.addModule,Nodo=window.AudioWorkletNode;let simple=false;
+  AudioWorklet.prototype.addModule=async function(u,o){
+    try{return await cargar.call(this,u,o)}catch(e){}
+    try{
+      const t=await(await pedir(u)).text();
+      for(const v of [URL.createObjectURL(new Blob([t],{type:'text/javascript'})),'data:text/javascript;base64,'+btoa(unescape(encodeURIComponent(t)))]){try{return await cargar.call(this,v,o)}catch(e){}}
+    }catch(e){}
+    simple=true};
+  window.AudioWorkletNode=function(c,n,o){
+    if(!simple)try{return new Nodo(c,n,o)}catch(e){}
+    const g=c.createGain();g.port={onmessage:null,postMessage(){},close(){},start(){}};g.parameters={get:()=>c.createGain().gain};return g};
+}
+const ctxs=[],Ctx=window.AudioContext||window.webkitAudioContext;
+if(Ctx){window.AudioContext=class extends Ctx{constructor(...a){super(...a);ctxs.push(this)}}}
+for(const n of ['touchend','pointerup','click','keydown'])addEventListener(n,()=>{for(const c of ctxs)if(c.state!=='running'&&c.state!=='closed')c.resume().catch(()=>{})},true);
+const falta=Engine.getMissingFeatures({threads:false});
+if(falta.length)falla('Este navegador no puede correr el juego: '+falta.join(', '));
+else new Engine(CFG).startGame({onProgress(a,t){if(t)barra.style.width=Math.min(100,a/t*100)+'%'}}).then(()=>{caja.style.display='none'},e=>{console.error(e);falla('No se pudo abrir el juego. Vuelve a cargar la página o prueba en Chrome.')});
+addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})},{once:true});
+</script></body></html>
