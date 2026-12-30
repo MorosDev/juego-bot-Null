@@ -547,6 +547,9 @@ main::-webkit-scrollbar{display:none}
 
     LOGOS.eco='<svg viewBox="0 0 242 58" aria-label="Eco"><path stroke="#a687ff" stroke-width="5" stroke-linecap="round" d="M14 23V35M24 13V45M34 18V40M208 18V40M218 13V45M228 23V35"/><text x="123" y="48" text-anchor="middle" font-family="system-ui" font-size="54" letter-spacing="5" font-weight="1000" fill="#75ffe3">ECO</text></svg>'
     CARTRIDGES.push({id:'eco',title:'Eco',image:'portadas/eco-84ffc1ab.svg',bgPage:'#16102e',shell:'#302058',shellBorder:'#ad91ff',ink:'#fff5ff',btnBg:'#71fbe1',btnInk:'#111535'})
+    // Pasillo D es 3D y pesa: vive en su propia carpeta y se abre como página aparte (por eso trae `url`).
+    LOGOS.pasillo='<svg viewBox="0 0 250 58" aria-label="Pasillo D"><text x="102" y="43" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="38" textLength="176" lengthAdjust="spacingAndGlyphs" fill="#e6decc">PASILLO</text><rect x="202" y="9" width="38" height="42" rx="4" fill="#b3261b"/><text x="221" y="43" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="38" fill="#fff3e4">D</text></svg>'
+    CARTRIDGES.push({id:'pasillo',title:'Pasillo D',url:'pasillo-d/',nota:'8 MIN',image:'portadas/pasillo-ef9d4358.jpg',bgPage:'#120606',shell:'#2a1210',shellBorder:'#7d2a20',ink:'#f1e7d6',btnBg:'#b3261b',btnInk:'#fff3e4'})
     const N = CARTRIDGES.length;
     let audioCtx = null;
 
@@ -572,7 +575,7 @@ main::-webkit-scrollbar{display:none}
 
 const $=s=>document.querySelector(s), home=$('#home'), wheel=$('.wheel'), stage=$('#stage')
 const read=k=>{try{return +localStorage.getItem(k)||0}catch{return 0}}
-let soundOn=!read('bolsillo_muted'), index=5, busy=false, game=false, turned=false
+let soundOn=!read('bolsillo_muted'), index=6, busy=false, game=false, turned=false
 // Conserva el récord de Aleteo del Arcade anterior en el modo Travesía.
 try{
  const anterior=read('null_rec_aleteo')
@@ -590,7 +593,8 @@ const info=[
 ['Explora el estanque lunar. Come fruta y haz crecer a tu serpiente.','Desliza para girar. Prueba Paseo, Clásico o 60 s.'],
 ['Cruza las islas del viento y recoge plumas doradas.','Toca para aletear, mantén para subir y suelta para planear.'],
 ['Rompe bloques, recoge poderes y derrota a tres jefes.','Arrastra para apuntar y suelta para lanzar.'],
-['Combina fichas iguales. Elige un tablero de 3, 4 o 5 casillas por lado.','Desliza para mover todas las fichas a la vez.'],['Memoriza la secuencia de luces y sonidos. Cada ronda añade un paso.','Toca los cuadrados en el mismo orden o usa sus números.']]
+['Combina fichas iguales. Elige un tablero de 3, 4 o 5 casillas por lado.','Desliza para mover todas las fichas a la vez.'],['Memoriza la secuencia de luces y sonidos. Cada ronda añade un paso.','Toca los cuadrados en el mismo orden o usa sus números.'],
+['Terror en 3D. Te quedaste encerrado en unas bodegas y alguien te guía por radio.','Izquierda para caminar, derecha para mirar. Usa audífonos.']]
 const cards=CARTRIDGES.map((c,i)=>{
  const b=document.createElement('button'),dot=document.createElement('button')
  dot.setAttribute('aria-label',c.title);dot.onclick=()=>choose(i);$('.dots').append(dot)
@@ -608,8 +612,8 @@ function render(){
  b.style.setProperty('--p',p);b.classList.toggle('center',active);b.classList.toggle('turn',active&&turned)
  b.style.visibility=Math.abs(p)>1?'hidden':'visible';b.tabIndex=active?0:-1
  const id=CARTRIDGES[i].id,score=read(id==='aleteo'?'bolsillo_aleteo_best':'null_rec_'+id)
- b.querySelector('.best').textContent='★ '+(score||'—')
- b.querySelector('.score').textContent='Récord local · '+(score||'—')
+ b.querySelector('.best').textContent=CARTRIDGES[i].nota||'★ '+(score||'—')
+ b.querySelector('.score').textContent=CARTRIDGES[i].nota?'Dura unos 8 minutos':'Récord local · '+(score||'—')
  b.querySelector('.front').ariaHidden=String(active&&turned);b.querySelector('.back').ariaHidden=String(!active||!turned)
  b.setAttribute('aria-label',active&&turned?b.querySelector('.label').innerText:CARTRIDGES[i].title+' · Ver reverso')
  $('.dots').children[i].setAttribute('aria-current',active)
@@ -639,6 +643,7 @@ $('#insert').onclick=async()=>{
  if(turned){flip();busy=true;await wait(440)}
  main.scrollTop=0;main.classList.add("playing");library.hidden=true;busy=true;home.inert=true;playClick(180);haptic(20);wheel.classList.add('dock')
  await wait(510);playClick(100,.1);haptic(30);await wait(100)
+ if(CARTRIDGES[index].url){rememberPlay();location.href=CARTRIDGES[index].url;return}
  game=true;busy=false
  openGame()
 }
@@ -650,6 +655,11 @@ async function eject(){
  render();wheel.classList.remove('dock');playClick(230);haptic([15,40,15])
  await wait(460);busy=false;home.inert=false;library.hidden=false;main.classList.remove("playing");$('#insert').focus()
 }
+// Al volver con «atrás», el navegador puede regresar esta página congelada a media animación: se deja como al inicio.
+addEventListener('pageshow',e=>{
+ if(!e.persisted||game||!main.classList.contains('playing'))return
+ wheel.classList.remove('dock');main.classList.remove('playing');home.inert=false;library.hidden=false;busy=false;render()
+})
 window.eject=eject;$('#exit').onclick=eject
 window.addEventListener('keydown',e=>{
  if(main.inert&&!game)return
@@ -2184,7 +2194,8 @@ const tags=[
  ['Arcade','snake culebrita gusano serpiente frutas manzanas bosque reflejos estanque lunar'],
  ['Habilidad','pajaro pajarito volar alas saltar columnas flappy habilidad arcade'],
  ['Arcade','bloques pelota rebote barra romper ladrillos habilidad niveles'],
- ['Lógica','numeros fichas sumar rompecabezas matematicas puzzle logica'],['Memoria','secuencias colores luces repetir sonido ritmo recordar cuadrados memoria']]
+ ['Lógica','numeros fichas sumar rompecabezas matematicas puzzle logica'],['Memoria','secuencias colores luces repetir sonido ritmo recordar cuadrados memoria'],
+ ['Terror','miedo 3d bodegas radio laberinto escondite persecucion pasillo susto horror']]
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
 function list(k){
  try{const v=JSON.parse(localStorage.getItem('bolsillo_'+k));return Array.isArray(v)?v:[]}catch{return []}
@@ -2218,7 +2229,7 @@ function historyUI(){
  clear.onclick=()=>{searches=[];save('queries',[]);historyUI()};$('#history').append(clear)
  }
 }
-chips($('#suggest'),['Memoria','Arcade','Espacio','Lógica','Habilidad','Acción','Bosque'])
+chips($('#suggest'),['Terror','Memoria','Arcade','Espacio','Lógica','Habilidad','Acción','Bosque'])
 historyUI()
 function section(title,items,grid=false){
  if(!items.length)return
@@ -2251,7 +2262,7 @@ function showList(){
  return
  }
  const items=keys=>keys.map(k=>CARTRIDGES.find(c=>c.id===k)).filter(Boolean)
- section('Destacados',items(['eco','aleteo']),true)
+ section('Destacados',items(['pasillo','eco']),true)
  section('Jugados recientemente',items(recent))
  section('Favoritos',items(favorites))
  section('Recién agregados',CARTRIDGES.slice(-2).reverse())

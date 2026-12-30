@@ -1,7 +1,7 @@
 const base=self.registration.scope
 const prefix='bolsillo-'+base+'-'
-const version=prefix+'394d5824dc03'
-const files=['index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','portadas/nave-cd03e53c.jpg','portadas/serpiente-cb2c86e7.jpg','portadas/aleteo-c643bd75.jpg','portadas/ladrillos-37fb19d6.jpg','portadas/2048-992fe844.jpg','portadas/eco-84ffc1ab.svg'].map(f=>base+f)
+const version=prefix+'403b7a111b10'
+const files=['index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','portadas/nave-cd03e53c.jpg','portadas/serpiente-cb2c86e7.jpg','portadas/aleteo-c643bd75.jpg','portadas/ladrillos-37fb19d6.jpg','portadas/2048-992fe844.jpg','portadas/eco-84ffc1ab.svg','portadas/pasillo-ef9d4358.jpg'].map(f=>base+f)
 self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(c=>c.addAll(files))))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==version)await caches.delete(k)
