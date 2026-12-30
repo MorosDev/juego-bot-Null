@@ -12,42 +12,65 @@ html,body{margin:0;height:100%;background:#000;color:#e0d9c7;font:17px/1.5 ui-mo
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%;outline:none;touch-action:none}
 #carga{position:fixed;inset:0;display:grid;align-content:center;gap:14px;padding:0 8vw;background:#000}
 h1{margin:0;font-size:clamp(40px,9vw,64px);line-height:1;font-weight:400}
+button{justify-self:start;font:inherit;font-size:20px;color:#fff3e4;background:#8f1c14;border:0;border-radius:8px;padding:14px 40px;min-height:54px}button:focus-visible{outline:3px solid #e0d9c7;outline-offset:3px}[hidden]{display:none!important}
 p{margin:0;max-width:34em}
 #barra{height:6px;background:#2a2622;max-width:420px}#barra i{display:block;height:100%;width:0;background:#b3261b}
 </style></head><body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="carga" role="status"><h1>Pasillo D</h1><p id="msg">Cargando. Ponte audífonos.</p><div id="barra"><i></i></div></div>
+<div id="carga" role="status"><h1>Pasillo D</h1><p id="msg">Cargando. Ponte audífonos.</p><div id="barra"><i></i></div><button id="entrar" hidden>Entrar</button></div>
 <script src="index.js"></script>
 <script>
-const CFG={"args": [], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"index.pck": 2692576, "index.wasm": 38057390}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4, "serviceWorker": ""};
+const CFG={"args": ["--audio-driver", "Dummy"], "canvasResizePolicy": 2, "emscriptenPoolSize": 8, "ensureCrossOriginIsolationHeaders": true, "executable": "index", "experimentalVK": false, "fileSizes": {"juego-549d9e80.pck": 223968, "index.wasm": 38057390}, "focusCanvas": true, "gdextensionLibs": [], "godotPoolSize": 4, "serviceWorker": "", "mainPack": "juego-549d9e80.pck"};
+// --- Sonido propio: Web Audio directo, creado dentro del toque de «Entrar», que es cuando el celular lo permite.
+const IDX={"i": {"acople": [0, 132344], "ambiente": [132344, 705644], "apagon": [837988, 15953], "bota0": [853941, 11016], "bota1": [864957, 11016], "bota2": [875973, 11016], "bota3": [886989, 11016], "c1": [898005, 21622], "cam": [919627, 20159], "caza": [939786, 264644], "clic": [1204430, 1507], "corazon": [1205937, 7176], "cortina": [1213113, 15953], "d1": [1229066, 15405], "d1_m": [1244471, 21622], "e1": [1266093, 22902], "e2": [1288995, 57462], "estatica": [1346457, 176442], "fusible": [1522899, 14125], "g1": [1537024, 28570], "g1_m": [1565594, 34787], "h1": [1600381, 17599], "h1_m": [1617980, 23816], "h2": [1641796, 13942], "h2_m": [1655738, 20159], "h3": [1675897, 35702], "h3_m": [1711599, 41919], "h4": [1753518, 32227], "h4_m": [1785745, 38445], "h5": [1824190, 19793], "h5_m": [1843983, 25827], "h6": [1869810, 25827], "h6_m": [1895637, 32045], "h7": [1927682, 42650], "h7_m": [1970332, 48685], "jadeo": [2019017, 141164], "k1": [2160181, 19427], "k2": [2179608, 23267], "k3": [2202875, 24182], "lejos0": [2227057, 20890], "lejos1": [2247947, 20890], "lejos2": [2268837, 20890], "lluvia": [2289727, 264644], "motor": [2554371, 220542], "paso0": [2774913, 9736], "paso1": [2784649, 9736], "paso2": [2794385, 9736], "paso3": [2804121, 9736], "r01": [2813857, 27107], "r02": [2840964, 62765], "r03": [2903729, 60570], "r04": [2964299, 38627], "r05": [3002926, 37896], "r06": [3040822, 23633], "r06_m": [3064455, 29850], "r07": [3094305, 35519], "r07b": [3129824, 43016], "r08": [3172840, 38079], "r09": [3210919, 23999], "r09b": [3234918, 17416], "r09c": [3252334, 18513], "r10": [3270847, 44296], "r11": [3315143, 26742], "r12": [3341885, 18147], "r13": [3360032, 32410], "r14": [3392442, 15770], "r15": [3408212, 22902], "r15_m": [3431114, 28936], "s1": [3460050, 10285], "s1_m": [3470335, 16502], "susto": [3486837, 36250], "toma": [3523087, 10650]}}.i;
+const Sonido=window.Sonido={ctx:null,buf:{},vivos:{},datos:null,falla:'',
+  async cargar(){const r=await fetch('sonidos-0cc50065.bin');if(!r.ok)throw Error('sonidos '+r.status);this.datos=await r.arrayBuffer()},
+  abrir(){
+    if(!this.ctx){
+      try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+      const C=window.AudioContext||window.webkitAudioContext;this.ctx=new C();
+      this.sal=this.ctx.createDynamicsCompressor();this.sal.threshold.value=-8;this.sal.ratio.value=8;this.sal.connect(this.ctx.destination);
+      this.listos=Promise.all(Object.entries(IDX).map(([n,[a,l]])=>new Promise(ok=>{
+        this.ctx.decodeAudioData(this.datos.slice(a,a+l),b=>{this.buf[n]=b;const v=this.espera&&this.espera[n];if(v){delete this.espera[n];for(const f of v)f()}ok()},e=>{this.falla=n;ok()})})));
+      this.espera={};
+    }
+    if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});
+  },
+  tocar(id,n,lazo,g,p,vel){
+    this.parar(id);if(!this.ctx)return;
+    const c=this.ctx,t=c.currentTime,o={g:c.createGain(),p:c.createStereoPanner?c.createStereoPanner():null,s:null};
+    o.g.gain.value=g;if(o.p){o.p.pan.value=p;o.g.connect(o.p);o.p.connect(this.sal)}else o.g.connect(this.sal);
+    this.vivos[id]=o;
+    const ya=()=>{if(this.vivos[id]!==o)return;const s=o.s=c.createBufferSource();s.buffer=this.buf[n];s.loop=lazo;s.playbackRate.value=vel;s.connect(o.g);s.onended=()=>{if(this.vivos[id]===o)delete this.vivos[id];o.g.disconnect()};s.start()};
+    if(this.buf[n])ya();else(this.espera[n]=this.espera[n]||[]).push(ya)},
+  nivel(id,g,p){const o=this.vivos[id];if(!o)return;const t=this.ctx.currentTime;o.g.gain.setTargetAtTime(g,t,.03);if(o.p)o.p.pan.setTargetAtTime(p,t,.05)},
+  parar(id){const o=this.vivos[id];if(!o)return;delete this.vivos[id];try{o.s&&o.s.stop()}catch(e){}o.g.disconnect()}
+};
+document.addEventListener('visibilitychange',()=>{const c=Sonido.ctx;if(c)document.hidden?c.suspend():c.resume()});
+for(const n of ['touchend','pointerup','click','keydown'])addEventListener(n,()=>{if(Sonido.ctx)Sonido.abrir()},true);
 const caja=document.getElementById('carga'),msg=document.getElementById('msg'),barra=document.querySelector('#barra i');
 const falla=t=>{caja.style.display='grid';msg.textContent=t};
 // El motor va en dos archivos por tamaño; aquí se vuelven a unir en una sola respuesta.
+let va=0;
 const pedir=window.fetch.bind(window);
 window.fetch=(u,o)=>{
   if(!String(u.url||u).includes('index.wasm'))return pedir(u,o);
   return Promise.all(['motor-1.wasm','motor-2.wasm'].map(f=>pedir(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.body}))).then(([a,b])=>{
-    const s=new ReadableStream({async start(c){for(const x of [a,b]){const r=x.getReader();for(;;){const {done,value}=await r.read();if(done)break;c.enqueue(value)}}c.close()}});
+    const s=new ReadableStream({async start(c){for(const x of [a,b]){const r=x.getReader();for(;;){const {done,value}=await r.read();if(done)break;va+=value.length;barra.style.width=Math.min(100,va/CFG.fileSizes['index.wasm']*100)+'%';c.enqueue(value)}}c.close()}});
     return new Response(s,{headers:{'Content-Type':'application/wasm'}})})};
-// Audio: si el marco bloquea los módulos del motor, se prueban por blob: y data:, y al final con nodos normales.
-if(window.AudioWorklet){
-  const cargar=AudioWorklet.prototype.addModule,Nodo=window.AudioWorkletNode;let simple=false;
-  AudioWorklet.prototype.addModule=async function(u,o){
-    try{return await cargar.call(this,u,o)}catch(e){}
-    try{
-      const t=await(await pedir(u)).text();
-      for(const v of [URL.createObjectURL(new Blob([t],{type:'text/javascript'})),'data:text/javascript;base64,'+btoa(unescape(encodeURIComponent(t)))]){try{return await cargar.call(this,v,o)}catch(e){}}
-    }catch(e){}
-    simple=true};
-  window.AudioWorkletNode=function(c,n,o){
-    if(!simple)try{return new Nodo(c,n,o)}catch(e){}
-    const g=c.createGain();g.port={onmessage:null,postMessage(){},close(){},start(){}};g.parameters={get:()=>c.createGain().gain};return g};
-}
-const ctxs=[],Ctx=window.AudioContext||window.webkitAudioContext;
-if(Ctx){window.AudioContext=class extends Ctx{constructor(...a){super(...a);ctxs.push(this)}}}
-for(const n of ['touchend','pointerup','click','keydown'])addEventListener(n,()=>{for(const c of ctxs)if(c.state!=='running'&&c.state!=='closed')c.resume().catch(()=>{})},true);
 const falta=Engine.getMissingFeatures({threads:false});
 if(falta.length)falla('Este navegador no puede correr el juego: '+falta.join(', '));
-else new Engine(CFG).startGame({onProgress(a,t){if(t)barra.style.width=Math.min(100,a/t*100)+'%'}}).then(()=>{caja.style.display='none'},e=>{console.error(e);falla('No se pudo abrir el juego. Vuelve a cargar la página o prueba en Chrome.')});
-addEventListener('pointerup',e=>{if(e.pointerType==='touch'&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})},{once:true});
+else{
+  // El menú del juego pide sus sonidos al arrancar; por eso primero se toca «Entrar» y luego prende el motor.
+  const motor=new Engine(CFG);
+  Promise.all([Engine.load('index',CFG.fileSizes['index.wasm']),motor.preloadFile('juego-549d9e80.pck'),Sonido.cargar()]).then(()=>{
+    barra.parentNode.hidden=true;msg.textContent='Ponte audífonos y sube el volumen. Al entrar debes oír un radio.';
+    const b=document.getElementById('entrar');b.hidden=false;
+    b.onclick=async()=>{
+      b.hidden=true;Sonido.abrir();Sonido.tocar('entrada','r01',false,.8,0,1);msg.textContent='Entrando…';
+      const el=document.documentElement;
+      if(matchMedia('(pointer:coarse)').matches&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{});
+      try{await motor.startGame();caja.style.display='none';document.getElementById('canvas').focus()}catch(e){console.error(e);falla('No se pudo abrir el juego. Vuelve a cargar la página o prueba en Chrome.')}
+    }},e=>{console.error(e);falla('No se pudo cargar el juego. Revisa tu internet y vuelve a abrir la página.')});
+}
 </script></body></html>
