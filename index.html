@@ -549,7 +549,7 @@ main::-webkit-scrollbar{display:none}
     CARTRIDGES.push({id:'eco',title:'Eco',image:'portadas/eco-84ffc1ab.svg',bgPage:'#16102e',shell:'#302058',shellBorder:'#ad91ff',ink:'#fff5ff',btnBg:'#71fbe1',btnInk:'#111535'})
     // Pasillo D es 3D y pesa: vive en su propia carpeta y se abre como página aparte (por eso trae `url`).
     LOGOS.pasillo='<svg viewBox="0 0 250 58" aria-label="Pasillo D"><text x="102" y="43" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="38" textLength="176" lengthAdjust="spacingAndGlyphs" fill="#e6decc">PASILLO</text><rect x="202" y="9" width="38" height="42" rx="4" fill="#b3261b"/><text x="221" y="43" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="38" fill="#fff3e4">D</text></svg>'
-    CARTRIDGES.push({id:'pasillo',title:'Pasillo D',url:'pasillo-d/',nota:'8 MIN',image:'portadas/pasillo-ef9d4358.jpg',bgPage:'#120606',shell:'#2a1210',shellBorder:'#7d2a20',ink:'#f1e7d6',btnBg:'#b3261b',btnInk:'#fff3e4'})
+    CARTRIDGES.push({id:'pasillo',title:'Pasillo D',url:'pasillo-d/',nota:'25 MIN',image:'portadas/pasillo-ef9d4358.jpg',bgPage:'#120606',shell:'#2a1210',shellBorder:'#7d2a20',ink:'#f1e7d6',btnBg:'#b3261b',btnInk:'#fff3e4'})
     const N = CARTRIDGES.length;
     let audioCtx = null;
 
@@ -594,7 +594,7 @@ const info=[
 ['Cruza las islas del viento y recoge plumas doradas.','Toca para aletear, mantén para subir y suelta para planear.'],
 ['Rompe bloques, recoge poderes y derrota a tres jefes.','Arrastra para apuntar y suelta para lanzar.'],
 ['Combina fichas iguales. Elige un tablero de 3, 4 o 5 casillas por lado.','Desliza para mover todas las fichas a la vez.'],['Memoriza la secuencia de luces y sonidos. Cada ronda añade un paso.','Toca los cuadrados en el mismo orden o usa sus números.'],
-['Terror en 3D. Te quedaste encerrado en unas bodegas y alguien te guía por radio.','Izquierda para caminar, derecha para mirar. Usa audífonos.']]
+['Terror en 3D. Te quedaste encerrado en unas bodegas que cambian en cada partida, y alguien te guía por radio.','Izquierda para caminar, derecha para mirar. Usa audífonos.']]
 const cards=CARTRIDGES.map((c,i)=>{
  const b=document.createElement('button'),dot=document.createElement('button')
  dot.setAttribute('aria-label',c.title);dot.onclick=()=>choose(i);$('.dots').append(dot)
@@ -613,7 +613,7 @@ function render(){
  b.style.visibility=Math.abs(p)>1?'hidden':'visible';b.tabIndex=active?0:-1
  const id=CARTRIDGES[i].id,score=read(id==='aleteo'?'bolsillo_aleteo_best':'null_rec_'+id)
  b.querySelector('.best').textContent=CARTRIDGES[i].nota||'★ '+(score||'—')
- b.querySelector('.score').textContent=CARTRIDGES[i].nota?'Dura unos 8 minutos':'Récord local · '+(score||'—')
+ b.querySelector('.score').textContent=CARTRIDGES[i].nota?'Dura de 20 a 30 minutos':'Récord local · '+(score||'—')
  b.querySelector('.front').ariaHidden=String(active&&turned);b.querySelector('.back').ariaHidden=String(!active||!turned)
  b.setAttribute('aria-label',active&&turned?b.querySelector('.label').innerText:CARTRIDGES[i].title+' · Ver reverso')
  $('.dots').children[i].setAttribute('aria-current',active)
